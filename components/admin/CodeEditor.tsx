@@ -40,7 +40,7 @@ export function CodeEditor({
           void document.fonts.ready.then(() => monaco.editor.remeasureFonts());
         }}
         loading={<Skeleton className="h-full w-full rounded-none" />}
-        options={{ ...BASE_EDITOR_OPTIONS, tabSize: language === "python" ? 4 : 2, renderLineHighlight: "line" }}
+        options={{ ...BASE_EDITOR_OPTIONS, ariaLabel: label, tabSize: language === "python" ? 4 : 2, renderLineHighlight: "line" }}
       />
     </div>
   );

@@ -211,7 +211,7 @@ export function ResultsPanel({
         {runs.length > 0 ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button type="button" size="sm" variant="ghost" aria-label="Run history">
+              <Button type="button" size="sm" variant="ghost" aria-label={`${runs.length} runs, open run history`}>
                 <History />
                 <span className="font-mono text-xs">{runs.length}</span>
               </Button>

@@ -8,7 +8,7 @@ const NEUTRAL = "border-border text-muted-foreground";
 const EMERALD =
   "border-pass/30 bg-pass/10 text-pass";
 const AMBER =
-  "border-warn/30 bg-warn/10 text-warn";
+  "border-warn/30 bg-warn/10 text-warn-ink";
 const INDIGO =
   "border-info/30 bg-info/10 text-info";
 const RED = "border-fail/30 bg-fail/10 text-fail";

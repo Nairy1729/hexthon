@@ -231,7 +231,7 @@ export function DetailsTab(props: TabProps) {
             className="min-h-96 resize-none rounded-none border-0 border-r border-border font-mono text-xs focus-visible:ring-0"
             {...register("statementMd")}
           />
-          <div className="max-h-[32rem] overflow-y-auto px-3 py-2" aria-label="Statement preview">
+          <div role="region" tabIndex={0} className="max-h-[32rem] overflow-y-auto px-3 py-2" aria-label="Statement preview">
             {statement.trim() === "" ? (
               <p className="text-sm text-muted-foreground">Nothing to preview. Type Markdown on the left.</p>
             ) : (

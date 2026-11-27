@@ -96,7 +96,7 @@ export function EditorPanel({
               disabled={isRunning}
               onClick={onRun}
             >
-              {isRunning ? <Loader2 className="animate-spin" /> : executorProblem ? <AlertTriangle className="text-warn" /> : <Play />}
+              {isRunning ? <Loader2 className="animate-spin" /> : executorProblem ? <AlertTriangle className="text-warn-ink" /> : <Play />}
               {isRunning ? `Running ${totalTests} tests` : "Run tests"}
               {isRunning ? null : (
                 <span className="font-mono text-xs text-muted-foreground">Ctrl+Enter</span>

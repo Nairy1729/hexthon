@@ -147,7 +147,7 @@ function ColumnView({ column, yMax }: { column: CompareColumn; yMax: number }) {
         <ul className="flex flex-wrap gap-1.5">
           {column.integrity.map((chip) => (
             <li key={chip.type}>
-              <Badge variant="outline" className={cn("font-mono", chip.count > 0 && chip.type !== "hint_accepted" && "border-warn/40 text-warn")}>
+              <Badge variant="outline" className={cn("font-mono", chip.count > 0 && chip.type !== "hint_accepted" && "border-warn/40 text-warn-ink")}>
                 {CHIP_LABEL[chip.type] ?? chip.type} {chip.count}
               </Badge>
             </li>

@@ -246,7 +246,7 @@ function HistoryBody({
           </Alert>
         ) : null}
         {query.isPending ? (
-          <div className="flex flex-col gap-3" aria-label="Loading history">
+          <div className="flex flex-col gap-3" role="status" aria-label="Loading history">
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-2/3" />

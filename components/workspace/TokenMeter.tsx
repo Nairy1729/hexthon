@@ -85,7 +85,7 @@ export function TokenMeter({ sessionId, isAdmin }: { sessionId: string; isAdmin:
           </div>
 
           {paceLine(stats.pace) ? (
-            <p className="flex items-start gap-1.5 text-xs text-warn">
+            <p className="flex items-start gap-1.5 text-xs text-warn-ink">
               <Clock className="mt-0.5 size-3.5 shrink-0" />
               <span className="font-mono">{paceLine(stats.pace)}</span>
             </p>

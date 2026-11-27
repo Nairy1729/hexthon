@@ -24,7 +24,7 @@ export function TokenBudgetStrip({ budget }: { budget: number }) {
       <span
         className={cn(
           "font-mono text-xs tabular-nums text-muted-foreground",
-          tone === "amber" && "text-warn",
+          tone === "amber" && "text-warn-ink",
           tone === "red" && "text-fail",
         )}
       >
@@ -32,6 +32,7 @@ export function TokenBudgetStrip({ budget }: { budget: number }) {
       </span>
       <Progress
         value={budgetPercent(used, budget)}
+        aria-label={`${budgetPercent(used, budget)}% of the token budget used`}
         className="h-1"
         indicatorClassName={INDICATOR[tone]}
       />

@@ -20,6 +20,11 @@ const RULES: Array<{ name: string; pattern: RegExp }> = [
   { name: "emoji", pattern: /\p{Extended_Pictographic}/u },
 ];
 
+/** The only file allowed a radial-gradient: the landing page ambient layer. */
+function isAmbient(file: string): boolean {
+  return path.normalize(file).endsWith(path.normalize("components/landing/Ambient.tsx"));
+}
+
 export type Violation = { file: string; line: number; rule: string; text: string };
 
 export function scanSource(file: string, source: string): Violation[] {
@@ -28,6 +33,7 @@ export function scanSource(file: string, source: string): Violation[] {
     // A literal "#" inside an href or an anchor is not a color.
     const scrubbed = text.replace(/href=["']#[^"']*["']/g, "").replace(/&#\d+;/g, "");
     for (const rule of RULES) {
+      if (rule.name === "gradient" && /radial-gradient\(/.test(scrubbed) && isAmbient(file) && !/(?:linear|conic)-gradient\(|\bbg-/.test(scrubbed)) continue;
       if (rule.pattern.test(scrubbed)) {
         found.push({ file, line: index + 1, rule: rule.name, text: text.trim().slice(0, 100) });
       }

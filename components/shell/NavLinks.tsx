@@ -12,7 +12,7 @@ export function NavLinks({
   const pathname = usePathname();
 
   return (
-    <nav className="flex items-center gap-1">
+    <nav className="flex h-12 items-stretch gap-4">
       {links.map((link) => {
         const active =
           pathname === link.href || pathname.startsWith(`${link.href}/`);
@@ -22,10 +22,10 @@ export function NavLinks({
             key={link.href}
             href={link.href}
             className={cn(
-              "rounded-md px-2 py-1 text-sm",
+              "flex items-center border-b-2 px-1 text-sm",
               active
-                ? "bg-muted font-medium text-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                ? "border-primary font-medium text-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground",
             )}
             aria-current={active ? "page" : undefined}
           >

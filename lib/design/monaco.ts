@@ -10,7 +10,7 @@ function theme(mode: LedgerMode): Monaco.editor.IStandaloneThemeData {
       { token: "comment", foreground: c.inkMuted.slice(1), fontStyle: "italic" },
       { token: "keyword", foreground: c.accent.slice(1) },
       { token: "string", foreground: c.pass.slice(1) },
-      { token: "number", foreground: c.warn.slice(1) },
+      { token: "number", foreground: c.warnInk.slice(1) },
     ],
     colors: {
       "editor.background": c.surface,

@@ -27,6 +27,7 @@ describe("Ledger tokens", () => {
       expect(value(text, "primary")).toBe(p.accent);
       expect(value(text, "pass")).toBe(p.pass);
       expect(value(text, "warn")).toBe(p.warn);
+      expect(value(text, "warn-ink")).toBe(p.warnInk);
       expect(value(text, "fail")).toBe(p.fail);
     }
   });

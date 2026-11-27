@@ -27,7 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { DiffViewer } from "@/components/workspace/DiffViewer";
 import { previewVerdict, type PreviewTone } from "@/lib/admin/preview";
@@ -89,8 +89,8 @@ function genericFlip(language: AdminLanguage): TemplateValues {
 
 const TONE_CLASS: Record<PreviewTone, string> = {
   acceptable: "border-pass/40 text-pass",
-  skipped: "border-warn/40 text-warn",
-  last_resort: "border-warn/40 text-warn",
+  skipped: "border-warn/40 text-warn-ink",
+  last_resort: "border-warn/40 text-warn-ink",
 };
 
 function VerdictChip({ applied, failed, total }: { applied: boolean; failed: number; total: number }) {
@@ -400,6 +400,10 @@ export function BugCatalogTab(props: TabProps) {
               </TabsTrigger>
             ))}
           </TabsList>
+          {/* Empty, hidden panels so each trigger's aria-controls points at an element that exists. */}
+          {languages.map((language) => (
+            <TabsContent key={language} value={language} forceMount hidden />
+          ))}
         </Tabs>
         <div className="ml-auto flex gap-2">
           <Button type="button" size="sm" variant="outline" disabled={hasGeneric} onClick={() => add(genericFlip(active))}>

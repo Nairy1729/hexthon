@@ -73,7 +73,7 @@ export function Countdown({
     <span
       className={cn(
         "font-mono text-sm font-medium tabular-nums",
-        tone === "amber" && "text-warn",
+        tone === "amber" && "text-warn-ink",
         tone === "red" && "text-fail",
       )}
       aria-label="Time remaining"

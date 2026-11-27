@@ -31,7 +31,7 @@ export function HintCards({
           )}
         >
           {hint.severity === "warn" ? (
-            <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warn" />
+            <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warn-ink" />
           ) : (
             <Info className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
           )}

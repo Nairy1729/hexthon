@@ -1,4 +1,5 @@
 import { and, asc, count, eq, sql } from "drizzle-orm";
+import { summaryLine } from "./summary-text";
 import { redactCodeBlocks } from "@/lib/ai/extract";
 import { getDebugState, getLockState, type DebugStateDto } from "./debug";
 import { buildHistory, type HistoryEntry } from "./history";
@@ -198,6 +199,7 @@ export type ChallengeListItem = {
   id: string;
   title: string;
   slug: string;
+  summary: string;
   difficulty: "easy" | "medium" | "hard";
   languages: Language[];
   timeLimitMin: number;
@@ -212,6 +214,7 @@ export async function listPublishedChallenges(): Promise<ChallengeListItem[]> {
       id: challenges.id,
       title: challenges.title,
       slug: challenges.slug,
+      statementMd: challenges.statementMd,
       difficulty: challenges.difficulty,
       languages: challenges.languages,
       timeLimitMin: challenges.timeLimitMin,
@@ -228,8 +231,9 @@ export async function listPublishedChallenges(): Promise<ChallengeListItem[]> {
     .where(eq(challenges.isPublished, true))
     .groupBy(challenges.id)
     .orderBy(asc(challenges.title));
-  return rows.map((row) => ({
+  return rows.map(({ statementMd, ...row }) => ({
     ...row,
+    summary: summaryLine(statementMd),
     languages: toLanguages(row.languages),
   }));
 }

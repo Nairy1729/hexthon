@@ -34,6 +34,7 @@ export function ReadOnlyCode({
       options={{
         ...BASE_EDITOR_OPTIONS,
         readOnly: true,
+        ariaLabel: `Submitted ${language} code, read only`,
         domReadOnly: true,
         tabSize: language === "python" ? 4 : 2,
         renderLineHighlight: "none",

@@ -13,6 +13,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Verdict",
+  icons: { icon: "/favicon.svg" },
   description:
     "Measure how well developers build software with an AI assistant, and how efficiently they use tokens.",
 };

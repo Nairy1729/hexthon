@@ -13,6 +13,8 @@ export const LEDGER = {
     accent: "#1f4e79",
     pass: "#1b7f4e",
     warn: "#b7791f",
+    /** Warning as text: 4.5:1 on the page and on a warn tint. `warn` is 3.4:1, for fills and icons. */
+    warnInk: "#8a5a10",
     fail: "#b42318",
   },
   dark: {
@@ -24,6 +26,7 @@ export const LEDGER = {
     accent: "#7fb2e5",
     pass: "#5bc48a",
     warn: "#e2b04a",
+    warnInk: "#e2b04a",
     fail: "#f0675e",
   },
 } as const;

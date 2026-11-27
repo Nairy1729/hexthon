@@ -59,6 +59,7 @@ export function MonacoEditor({
       loading={<Skeleton className="h-full w-full rounded-none" />}
       options={{
         ...BASE_EDITOR_OPTIONS,
+        ariaLabel: `${language} solution editor`,
         tabSize: language === "python" ? 4 : 2,
         renderLineHighlight: "line",
       }}

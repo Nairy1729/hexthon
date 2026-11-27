@@ -25,3 +25,12 @@ describe("the repository", () => {
     expect(checkDesign()).toEqual([]);
   });
 });
+
+describe("radial-gradient allowance", () => {
+  it("allows a radial-gradient only in components/landing/Ambient.tsx", () => {
+    const source = 'const a = "radial-gradient(circle, red, blue)";';
+    expect(scanSource("components/landing/Ambient.tsx", source)).toEqual([]);
+    expect(scanSource("components/landing/Other.tsx", source).map((v) => v.rule)).toContain("gradient");
+    expect(scanSource("components/landing/Ambient.tsx", 'x = "linear-gradient(red, blue)"').length).toBeGreaterThan(0);
+  });
+});

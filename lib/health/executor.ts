@@ -14,9 +14,13 @@ export type ExecutorHealth = {
 const CACHE_MS = 60_000;
 let cached: { at: number; value: ExecutorHealth } | null = null;
 
+// Named once so the bundler does not try to resolve the command as a module.
+const NODE_COMMAND: string = process.env.VERDICT_NODE_COMMAND?.trim() || "node";
+const VERSION_FLAG: string = "--version";
+
 function nodeWorks(): boolean {
   try {
-    return spawnSync("node", ["--version"], { timeout: 4000, windowsHide: true }).status === 0;
+    return spawnSync(NODE_COMMAND, [VERSION_FLAG], { timeout: 4000, windowsHide: true }).status === 0;
   } catch {
     return false;
   }

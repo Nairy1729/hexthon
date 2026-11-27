@@ -23,7 +23,7 @@ export function OptimizerPopover() {
           <span className="font-mono text-muted-foreground">{enabled}/4</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 p-3">
+      <PopoverContent aria-label="Prompt optimizer" align="end" className="w-80 p-3">
         <div className="flex flex-col gap-3">
           <h3 className="text-sm font-semibold">Context optimizer</h3>
           <ul className="flex flex-col gap-2">

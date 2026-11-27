@@ -48,6 +48,7 @@
   --color-pass-foreground: var(--pass-foreground);
   --color-warn: var(--warn);
   --color-warn-foreground: var(--warn-foreground);
+  --color-warn-ink: var(--warn-ink);
   --color-fail: var(--fail);
   --color-fail-foreground: var(--fail-foreground);
   --color-info: var(--info);
@@ -60,7 +61,12 @@
   --radius-3xl: 8px;
   --radius-4xl: 8px;
   --radius-card: 8px;
-  --ease-out-ledger: cubic-bezier(0.2, 0, 0, 1);
+  --color-surface-2: var(--surface-2);
+  --ease-out-ledger: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 320ms;
 }
 
 :root {
@@ -72,11 +78,13 @@
   --popover-foreground: #111110;
   --primary: #1f4e79;
   --primary-foreground: #ffffff;
-  --secondary: #efeee8;
+  --surface-2: #f1f0eb;
+  --shadow-float: 0 1px 0 var(--border), 0 8px 24px color-mix(in srgb, var(--foreground) 8%, transparent);
+  --secondary: #f1f0eb;
   --secondary-foreground: #111110;
-  --muted: #efeee8;
+  --muted: #f1f0eb;
   --muted-foreground: #5f5e5a;
-  --accent: #efeee8;
+  --accent: #f1f0eb;
   --accent-foreground: #111110;
   --destructive: #b42318;
   --border: #e4e2dc;
@@ -86,6 +94,8 @@
   --pass-foreground: #ffffff;
   --warn: #b7791f;
   --warn-foreground: #ffffff;
+  /* Warning text. --warn (3.4:1 on the page) is for fills, borders and icons; text needs 4.5:1. */
+  --warn-ink: #8a5a10;
   --fail: #b42318;
   --fail-foreground: #ffffff;
   --info: #1f4e79;
@@ -99,7 +109,7 @@
   --sidebar-foreground: #111110;
   --sidebar-primary: #1f4e79;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #efeee8;
+  --sidebar-accent: #f1f0eb;
   --sidebar-accent-foreground: #111110;
   --sidebar-border: #e4e2dc;
   --sidebar-ring: #1f4e79;
@@ -114,11 +124,13 @@
   --popover-foreground: #ecebe6;
   --primary: #7fb2e5;
   --primary-foreground: #0f0f0e;
-  --secondary: #212120;
+  --surface-2: #1f1f1d;
+  --shadow-float: 0 1px 0 var(--border), 0 8px 24px color-mix(in srgb, var(--foreground) 8%, transparent);
+  --secondary: #1f1f1d;
   --secondary-foreground: #ecebe6;
-  --muted: #212120;
+  --muted: #1f1f1d;
   --muted-foreground: #9c9b95;
-  --accent: #212120;
+  --accent: #1f1f1d;
   --accent-foreground: #ecebe6;
   --destructive: #f0675e;
   --border: #2a2a28;
@@ -128,6 +140,7 @@
   --pass-foreground: #0f0f0e;
   --warn: #e2b04a;
   --warn-foreground: #0f0f0e;
+  --warn-ink: #e2b04a;
   --fail: #f0675e;
   --fail-foreground: #0f0f0e;
   --info: #7fb2e5;
@@ -140,7 +153,7 @@
   --sidebar-foreground: #ecebe6;
   --sidebar-primary: #7fb2e5;
   --sidebar-primary-foreground: #0f0f0e;
-  --sidebar-accent: #212120;
+  --sidebar-accent: #1f1f1d;
   --sidebar-accent-foreground: #ecebe6;
   --sidebar-border: #2a2a28;
   --sidebar-ring: #7fb2e5;
@@ -157,6 +170,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* 2% SVG noise over the page background. */
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='0.02'/></svg>");
   }
   /* Every number, timestamp, token count and test name sets in Geist Mono with aligned digits. */
   .font-mono,
@@ -269,4 +284,13 @@
   .ledger-ring-arc {
     animation: none;
   }
+}
+/* Floating layers are the only surfaces with a shadow. */
+[data-slot="popover-content"],
+[data-slot="dropdown-menu-content"],
+[data-slot="select-content"],
+[data-slot="dialog-content"],
+[data-slot="sheet-content"],
+[data-slot="tooltip-content"] {
+  box-shadow: var(--shadow-float);
 }

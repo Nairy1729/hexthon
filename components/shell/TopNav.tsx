@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/brand/Logo";
 import { NavLinks } from "@/components/shell/NavLinks";
 import { HealthPill } from "@/components/shell/HealthPill";
 import { PersonaSwitcher } from "@/components/shell/PersonaSwitcher";
@@ -16,9 +17,8 @@ export async function TopNav() {
 
   return (
     <header className="grid h-12 grid-cols-[1fr_auto_1fr] items-center border-b border-border px-4 print:hidden">
-      <Link href="/" className="flex w-fit items-center gap-2">
-        <span className="size-4 bg-info" aria-hidden="true" />
-        <span className="text-sm font-semibold tracking-tight">Verdict</span>
+      <Link href="/" className="w-fit" aria-label="Verdict home">
+        <Logo />
       </Link>
       <NavLinks links={LINKS[persona]} />
       <div className="flex items-center justify-end gap-2">

@@ -13,7 +13,7 @@ import { tokensKey } from "./useTokenStats";
 
 const TONE_CLASS = {
   neutral: "",
-  amber: "border-warn/50 text-warn",
+  amber: "border-warn/50 text-warn-ink",
   red: "",
 } as const;
 

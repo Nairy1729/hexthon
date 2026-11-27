@@ -24,7 +24,7 @@ export function SavingsPopover({ stats }: { stats: TokenStats }) {
           Details
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[26rem] max-w-[calc(100vw-1rem)] p-3">
+      <PopoverContent aria-label="Token savings" align="end" className="w-[26rem] max-w-[calc(100vw-1rem)] p-3">
         <div className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-2">
             <h3 className="text-sm font-semibold">Token savings</h3>

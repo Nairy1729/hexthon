@@ -25,6 +25,8 @@ export function DiffViewer({
 
   const handleMount: DiffOnMount = (editor, monaco) => {
     editor.updateOptions({ fontFamily: monoFontFamily() });
+    editor.getOriginalEditor().updateOptions({ ariaLabel: "Earlier revision" });
+    editor.getModifiedEditor().updateOptions({ ariaLabel: "Later revision" });
     void document.fonts.ready.then(() => monaco.editor.remeasureFonts());
   };
 
@@ -41,6 +43,9 @@ export function DiffViewer({
       options={{
         ...BASE_EDITOR_OPTIONS,
         readOnly: true,
+        ariaLabel: "Code revision diff",
+        originalAriaLabel: "Earlier revision",
+        modifiedAriaLabel: "Later revision",
         originalEditable: false,
         renderSideBySide: sideBySide,
         renderOverviewRuler: false,

@@ -236,7 +236,7 @@ export function ChallengeEditor({
           {isPublished ? "Published" : "Draft"}
         </Badge>
         {anyDirty ? (
-          <span className="flex items-center gap-1 text-xs text-warn" role="status">
+          <span className="flex items-center gap-1 text-xs text-warn-ink" role="status">
             <span className="size-1.5 rounded-full bg-warn" aria-hidden="true" />
             Unsaved changes in {dirtyCount} {dirtyCount === 1 ? "tab" : "tabs"}
           </span>

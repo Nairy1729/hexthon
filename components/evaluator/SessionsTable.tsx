@@ -39,7 +39,7 @@ import { ExportButton } from "./ExportButton";
 
 const BAND_CLASS = {
   pass: "text-pass",
-  warn: "text-warn",
+  warn: "text-warn-ink",
   fail: "text-fail",
 } as const;
 
@@ -66,7 +66,7 @@ function IntegrityChip({ integrity }: { integrity: Record<string, number> }) {
     <Badge
       variant="outline"
       tabIndex={0}
-      className={cn("font-mono", flagged ? "border-warn/40 bg-warn/10 text-warn" : "text-muted-foreground")}
+      className={cn("font-mono", flagged ? "border-warn/40 bg-warn/10 text-warn-ink" : "text-muted-foreground")}
     >
       {total}
     </Badge>

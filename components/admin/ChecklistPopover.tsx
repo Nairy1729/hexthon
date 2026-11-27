@@ -31,7 +31,7 @@ export function ChecklistPopover({
               "font-mono",
               checklist?.passed
                 ? "border-pass/40 text-pass"
-                : "border-warn/40 text-warn",
+                : "border-warn/40 text-warn-ink",
             )}
           >
             {passing}/{total}

@@ -30,12 +30,12 @@ export function StatusIcon({ status, className }: { status: Status; className?: 
     case "error":
       return (
         <AlertTriangle
-          className={cn(base, "text-warn")}
+          className={cn(base, "text-warn-ink")}
           aria-label="Runtime error"
         />
       );
     case "timed_out":
-      return <Clock className={cn(base, "text-warn")} aria-label="Timed out" />;
+      return <Clock className={cn(base, "text-warn-ink")} aria-label="Timed out" />;
   }
 }
 

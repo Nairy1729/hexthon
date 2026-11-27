@@ -1,9 +1,11 @@
-import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
+import { AxeBuilder } from "@axe-core/playwright";
 import { eq } from "drizzle-orm";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
 import { db } from "../lib/db";
 import { challenges, sessions } from "../lib/db/schema";
+import { createShareLink } from "../lib/share/service";
 import { SYNTHETIC_PERSONAS } from "../lib/synthetic/personas";
 import { createDebuggingSession, listSyntheticSessionIds } from "../lib/synthetic/run";
 
@@ -15,7 +17,9 @@ import { createDebuggingSession, listSyntheticSessionIds } from "../lib/syntheti
  * logs a console error.
  *
  * Session routes use the first synthetic candidate (Priya) unless --session is
- * given. The workspace shots need a session in the debugging phase, and the
+ * given. Flags: --a11y runs axe-core on every page at 1366x768, light and dark, and
+ * fails on any serious or critical violation; --readme copies the six README
+ * screenshots to docs/screenshots. The workspace shots need a session in the debugging phase, and the
  * five synthetic sessions are all closed, so a temporary synthetic session is
  * driven there through the real engine and deleted again before the closed
  * views are shot. Pass --session to skip that and shoot your own session.
@@ -41,9 +45,11 @@ type Shot = {
   prepare?: (page: Page) => Promise<void>;
   /** Wait for this selector before shooting, when the page has a heavy widget. */
   ready?: string;
+  /** The HTTP status that is correct for this page; 404 for the not-found page. */
+  status?: number;
 };
 
-type Ids = { session: string; challenge: string };
+type Ids = { session: string; second: string; challenge: string; token: string };
 
 function argValue(flag: string): string | undefined {
   const at = process.argv.indexOf(flag);
@@ -120,6 +126,35 @@ const OTHER_SHOTS: Shot[] = [
   },
   { name: "evaluator", persona: "evaluator", url: () => "/evaluator" },
   {
+    name: "evaluator-compare",
+    persona: "evaluator",
+    url: (ids) => `/evaluator/compare?ids=${ids.session},${ids.second}`,
+  },
+  {
+    name: "evaluator-replay",
+    persona: "evaluator",
+    url: (ids) => `/evaluator/sessions/${ids.session}/replay`,
+  },
+  { name: "share", persona: "candidate", url: (ids) => `/s/${ids.token}` },
+  { name: "not-found", persona: "candidate", url: () => "/no-such-route", status: 404 },
+  { name: "admin-new", persona: "admin", url: () => "/admin/challenges/new" },
+  {
+    name: "admin-edit-details",
+    persona: "admin",
+    url: (ids) => `/admin/challenges/${ids.challenge}/edit?tab=details`,
+  },
+  {
+    name: "admin-edit-reference",
+    persona: "admin",
+    url: (ids) => `/admin/challenges/${ids.challenge}/edit?tab=reference`,
+    ready: ".monaco-editor",
+  },
+  {
+    name: "admin-edit-rubric",
+    persona: "admin",
+    url: (ids) => `/admin/challenges/${ids.challenge}/edit?tab=rubric`,
+  },
+  {
     name: "evaluator-session",
     persona: "evaluator",
     url: (ids) => `/evaluator/sessions/${ids.session}`,
@@ -139,6 +174,10 @@ const OTHER_SHOTS: Shot[] = [
 ];
 
 type Failure = { file: string; messages: string[] };
+
+const A11Y = process.argv.includes("--a11y");
+const README = process.argv.includes("--readme");
+const BLOCKING = new Set(["serious", "critical"]);
 
 async function shoot(
   context: BrowserContext,
@@ -160,7 +199,13 @@ async function shoot(
       waitUntil: "load",
       timeout: 60_000,
     });
-    if (!response || response.status() >= 400) {
+    const expected = shot.status ?? 200;
+    if (shot.status !== undefined) {
+      // Chromium logs a console error for every 4xx subresource, including the page itself.
+      const at = errors.findIndex((entry) => entry.startsWith("console: Failed to load resource"));
+      if (at >= 0) errors.splice(at, 1);
+    }
+    if (!response || (shot.status === undefined ? response.status() >= 400 : response.status() !== expected)) {
       errors.push(`http: ${response?.status() ?? "no response"}`);
     }
     await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
@@ -172,6 +217,17 @@ async function shoot(
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(SETTLE_MS);
     if (shot.prepare) await shot.prepare(page);
+    if (size.width === 1366) {
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      if (overflow > 0) errors.push(`layout: page scrolls horizontally by ${overflow}px at 1366x768`);
+    }
+    if (A11Y) {
+      const result = await new AxeBuilder({ page }).analyze();
+      for (const violation of result.violations.filter((item) => BLOCKING.has(item.impact ?? ""))) {
+        const html = (violation.nodes[0]?.html ?? "").replace(/\s+/g, " ");
+        errors.push(`axe ${violation.impact}: ${violation.id} (${violation.nodes.length} nodes) ${html.slice(0, 200)}`);
+      }
+    }
     await page.screenshot({ path: path.join(OUT_DIR, file), fullPage: false });
   } catch (error) {
     errors.push(`script: ${error instanceof Error ? error.message : String(error)}`);
@@ -191,7 +247,7 @@ async function runShots(
   let taken = 0;
   const personas = [...new Set(shots.map((shot) => shot.persona))];
   for (const persona of personas) {
-    for (const size of SIZES) {
+    for (const size of A11Y ? SIZES.filter((entry) => entry.width === 1366) : SIZES) {
       for (const theme of THEMES) {
         const context = await browser.newContext({
           viewport: { width: size.width, height: size.height },
@@ -258,6 +314,11 @@ async function main() {
     throw new Error("No synthetic session found. Run pnpm seed:candidates first, or pass --session <id>.");
   }
 
+  const synthetic = await listSyntheticSessionIds();
+  const secondSession = synthetic.find((id) => id !== closedSession) ?? closedSession;
+  const share = await createShareLink(closedSession);
+  if (!share) throw new Error("Could not create a share link: the session has no completed scorecard.");
+
   rmSync(OUT_DIR, { recursive: true, force: true });
   mkdirSync(OUT_DIR, { recursive: true });
 
@@ -276,7 +337,9 @@ async function main() {
       console.log(`Workspace shots (session ${debugSession}):`);
       const first = await runShots(browser, base, WORKSPACE_SHOTS, {
         session: debugSession,
+        second: secondSession,
         challenge: lru.id,
+        token: share.token,
       });
       taken += first.taken;
       failures.push(...first.failures);
@@ -289,7 +352,9 @@ async function main() {
     console.log(`Other routes (session ${closedSession}):`);
     const second = await runShots(browser, base, OTHER_SHOTS, {
       session: closedSession,
+      second: secondSession,
       challenge: lru.id,
+      token: share.token,
     });
     taken += second.taken;
     failures.push(...second.failures);
@@ -298,6 +363,7 @@ async function main() {
   }
 
   console.log(`\n${taken - failures.length} of ${taken} screenshots written to ${OUT_DIR}`);
+  if (README) copyReadmeShots();
   if (failures.length > 0) {
     console.error(`\n${failures.length} screenshot${failures.length === 1 ? "" : "s"} had errors:`);
     for (const failure of failures) {
@@ -306,6 +372,24 @@ async function main() {
     }
     process.exit(1);
   }
+}
+
+/** The six pictures the README embeds: 1366x768, light. */
+function copyReadmeShots() {
+  const picks: Array<[string, string]> = [
+    ["home-candidate", "landing"],
+    ["candidate-session-candidate", "workspace"],
+    ["candidate-scorecard-evaluator", "scorecard"],
+    ["evaluator-evaluator", "dashboard"],
+    ["evaluator-compare-evaluator", "compare"],
+    ["evaluator-replay-evaluator", "replay"],
+  ];
+  const target = path.resolve(process.cwd(), "docs", "screenshots");
+  mkdirSync(target, { recursive: true });
+  for (const [from, to] of picks) {
+    copyFileSync(path.join(OUT_DIR, `${from}-1366x768-light.png`), path.join(target, `${to}.png`));
+  }
+  console.log(`README screenshots copied to ${target}`);
 }
 
 /** Removes the temporary debugging session, leaving the five synthetic candidates. */

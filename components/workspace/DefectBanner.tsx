@@ -73,11 +73,11 @@ export function DefectBanner({
     >
       <div className="flex items-start gap-2">
         <TriangleAlert
-          className="mt-0.5 size-4 shrink-0 text-warn"
+          className="mt-0.5 size-4 shrink-0 text-warn-ink"
           aria-hidden="true"
         />
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-warn">
+          <p className="text-sm font-semibold text-warn-ink">
             A defect was introduced into your solution
           </p>
           {baseline ? (

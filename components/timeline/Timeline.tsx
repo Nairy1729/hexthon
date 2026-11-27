@@ -1,4 +1,4 @@
-﻿import { Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -53,7 +53,7 @@ function EntryBody({ entry }: { entry: HistoryEntry }) {
     <div className="flex items-center gap-2">
       <p className="font-mono text-sm">Phase: {entry.phase}</p>
       {entry.phase === "bug_injected" ? (
-        <Badge variant="outline" className="border-warn text-warn">
+        <Badge variant="outline" className="border-warn text-warn-ink">
           Defect injected
         </Badge>
       ) : null}
@@ -92,7 +92,6 @@ export function Timeline({
             className={cn(
               "relative -ml-px border-l border-transparent py-2 pr-2 pl-4",
               isSelected && "bg-accent",
-              locked && "opacity-60",
               selectable && "cursor-pointer hover:bg-accent/60",
             )}
             onClick={selectable && onEntryClick ? () => onEntryClick(entry) : undefined}
@@ -111,7 +110,7 @@ export function Timeline({
               {locked ? (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <span tabIndex={0} className="shrink-0 pt-0.5" aria-label={LOCKED_TOOLTIP}>
+                    <span tabIndex={0} role="img" className="shrink-0 pt-0.5" aria-label={LOCKED_TOOLTIP}>
                       <Lock className="size-4 text-muted-foreground" />
                     </span>
                   </TooltipTrigger>

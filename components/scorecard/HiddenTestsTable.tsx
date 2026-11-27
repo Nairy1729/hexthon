@@ -14,7 +14,7 @@ const STATUS_CLASS: Record<HiddenTestRow["status"], string> = {
   passed: "border-pass text-pass",
   failed: "border-fail text-fail",
   error: "border-fail text-fail",
-  timed_out: "border-warn text-warn",
+  timed_out: "border-warn text-warn-ink",
 };
 
 function show(value: JsonValue): string {

@@ -11,7 +11,7 @@ export default async function CandidateChallengesPage() {
   return (
     <main>
       <PageHeader
-        title="Available challenges"
+        title="Choose a challenge"
         description={`${challenges.length} published ${challenges.length === 1 ? "challenge" : "challenges"}. Each session is timed and has its own token budget.`}
       />
       <div className="px-4 py-4">

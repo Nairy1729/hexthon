@@ -15,7 +15,7 @@ export function AutosaveIndicator() {
     <span
       className={cn(
         "inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground",
-        saveState === "unsaved" && "text-warn",
+        saveState === "unsaved" && "text-warn-ink",
       )}
       role="status"
       aria-live="polite"

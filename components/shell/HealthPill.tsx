@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -69,7 +69,7 @@ export function HealthPill({ className }: { className?: string }) {
           tabIndex={0}
           className={cn(
             "inline-flex h-6 items-center gap-1.5 rounded-md border border-border px-2 font-mono text-xs",
-            red ? "text-fail" : amber ? "text-warn" : "text-muted-foreground",
+            red ? "text-fail" : amber ? "text-warn-ink" : "text-muted-foreground",
             className,
           )}
         >

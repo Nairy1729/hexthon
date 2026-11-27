@@ -150,7 +150,7 @@ export function ReplayPlayer({ data }: { data: ReplayData }) {
             className="pointer-events-none absolute top-0 bottom-0 border-l border-warn"
             style={{ left: `calc(0.75rem + (100% - 1.5rem) * ${data.injectionMs / data.durationMs})` }}
           >
-            <span className="absolute top-0.5 left-1 font-mono text-xs whitespace-nowrap text-warn">
+            <span className="absolute top-0.5 left-1 font-mono text-xs whitespace-nowrap text-warn-ink">
               Defect introduced
             </span>
           </div>
@@ -236,11 +236,12 @@ export function ReplayPlayer({ data }: { data: ReplayData }) {
             )}
           </section>
           <section aria-label="Token meter" className="shrink-0 p-3">
-            <p className={cn("font-mono text-xs text-muted-foreground", tone === "amber" && "text-warn", tone === "red" && "text-fail")}>
+            <p className={cn("font-mono text-xs text-muted-foreground", tone === "amber" && "text-warn-ink", tone === "red" && "text-fail")}>
               Tokens {compactLine(frame.tokensUsed, data.tokenBudget)}
             </p>
             <Progress
               value={budgetPercent(frame.tokensUsed, data.tokenBudget)}
+              aria-label={`${budgetPercent(frame.tokensUsed, data.tokenBudget)}% of the token budget used`}
               className="mt-1 h-1"
               indicatorClassName={INDICATOR[tone]}
             />
