@@ -1,0 +1,48 @@
+"use client";
+
+import { DiffEditor, type DiffOnMount } from "@monaco-editor/react";
+import { useTheme } from "next-themes";
+import { Skeleton } from "@/components/ui/skeleton";
+import { BASE_EDITOR_OPTIONS, monoFontFamily } from "./monaco-setup";
+
+/**
+ * Read-only diff of two code revisions. Side by side when `sideBySide` is
+ * true, inline otherwise. Same font settings as the main editor.
+ */
+export function DiffViewer({
+  original,
+  modified,
+  language,
+  sideBySide,
+}: {
+  original: string;
+  modified: string;
+  language: "python" | "javascript";
+  sideBySide: boolean;
+}) {
+  const { resolvedTheme } = useTheme();
+
+  const handleMount: DiffOnMount = (editor, monaco) => {
+    editor.updateOptions({ fontFamily: monoFontFamily() });
+    void document.fonts.ready.then(() => monaco.editor.remeasureFonts());
+  };
+
+  return (
+    <DiffEditor
+      height="100%"
+      language={language}
+      theme={resolvedTheme === "dark" ? "vs-dark" : "vs"}
+      original={original}
+      modified={modified}
+      onMount={handleMount}
+      loading={<Skeleton className="h-full w-full rounded-none" />}
+      options={{
+        ...BASE_EDITOR_OPTIONS,
+        readOnly: true,
+        originalEditable: false,
+        renderSideBySide: sideBySide,
+        renderOverviewRuler: false,
+      }}
+    />
+  );
+}
