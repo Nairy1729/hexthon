@@ -47,17 +47,14 @@ export function TokenEfficiencyCard({ tokens }: { tokens: TokenEfficiency }) {
         />
       </dl>
 
-      {perTurn.length > 0 ? (
-        <div className="border border-border px-3 py-2">
-          <LazyTokenChart perTurn={perTurn} />
-        </div>
-      ) : (
-        <p className="border border-border px-3 py-3 text-sm text-muted-foreground">
-          {tokens.turns === 0
+      <LazyTokenChart
+        perTurn={perTurn}
+        emptyMessage={
+          tokens.turns === 0
             ? "No prompts were sent, so there is nothing to chart."
-            : "Per-turn counts were not recorded for this scorecard. It was computed before the token optimizer."}
-        </p>
-      )}
+            : "Per-turn counts were not recorded for this scorecard. It was computed before the token optimizer."
+        }
+      />
 
       {chips.length > 0 ? (
         <ul className="flex flex-wrap gap-1.5" aria-label="Techniques applied">

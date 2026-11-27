@@ -1,179 +1,160 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ReferenceLine,
-  ResponsiveContainer,
-  Scatter,
-  ScatterChart,
-  Tooltip,
-  XAxis,
-  YAxis,
-  ZAxis,
-  type TooltipContentProps,
-} from "recharts";
-import { computeChallengeAverages, computeScatter, type ScatterPoint } from "@/lib/evaluator/stats";
+import { ChartFrame } from "@/components/charts/ChartFrame";
+import { LazyBars, LazyScatterPlot } from "@/components/charts/lazy";
+import type { ScatterDatum, ScatterQuadrants } from "@/components/charts/ScatterPlot";
+import type { BarSeries } from "@/components/charts/Bars";
+import type { ChartColumn } from "@/components/charts/summary";
+import { formatInt, formatNumber, formatPct } from "@/lib/format/number";
+import { computeChallengeAverages, computeScatter, type ChallengeAverages, type ScatterPoint } from "@/lib/evaluator/stats";
 import type { DashboardRow } from "@/lib/evaluator/types";
 
-const TICK = { fontSize: 11, fontFamily: "var(--font-geist-mono)", fill: "var(--muted-foreground)" };
-// Challenges are told apart by shape first (circle, square, triangle), then by fill: accent, pass, warn.
-const SERIES_COLORS = ["var(--chart-1)", "var(--chart-3)", "var(--chart-4)"];
-const SERIES_SHAPES = ["circle", "square", "triangle"] as const;
+const QUADRANTS: ScatterQuadrants = {
+  topLeft: "efficient and correct",
+  topRight: "correct, token-heavy",
+  bottomLeft: "efficient, incomplete",
+  bottomRight: "costly and incomplete",
+};
 
-function Panel({ title, caption, children }: { title: string; caption: string; children: React.ReactNode }) {
-  return (
-    <section aria-label={title} className="flex flex-col gap-2 border border-border p-3">
-      <div>
-        <h2 className="text-sm font-medium">{title}</h2>
-        <p className="text-xs text-muted-foreground">{caption}</p>
-      </div>
-      {children}
-    </section>
-  );
-}
+const SCATTER_COLUMNS: ChartColumn<ScatterPoint>[] = [
+  { key: "candidate", header: "Candidate" },
+  { key: "challenge", header: "Challenge" },
+  { key: "x", header: "Tokens, % of budget", format: (_, row) => formatPct(row.x) },
+  { key: "y", header: "Correctness, of 50", format: (_, row) => formatInt(row.y) },
+  { key: "z", header: "Prompts", format: (_, row) => formatInt(row.z) },
+  { key: "total", header: "Total", format: (_, row) => formatInt(row.total) },
+];
 
-function ChartEmpty({ message }: { message: string }) {
-  return (
-    <div className="flex h-64 items-center justify-center border border-dashed border-border px-4 text-center text-sm text-muted-foreground">
-      {message}
-    </div>
-  );
-}
-
-function ScatterTooltip({ active, payload }: TooltipContentProps) {
-  if (!active || !payload || payload.length === 0) return null;
-  const point = payload[0]?.payload as ScatterPoint | undefined;
-  if (!point) return null;
-  return (
-    <div className="flex flex-col gap-0.5 rounded-md border border-border bg-popover px-2 py-1.5 font-mono text-xs text-popover-foreground">
-      <span className="font-sans text-sm font-medium">{point.candidate}</span>
-      <span className="font-sans text-muted-foreground">{point.challenge}</span>
-      <span>score {point.total} / 100</span>
-      <span>
-        tokens {point.tokensUsed.toLocaleString("en-US")} ({point.x}% of budget)
-      </span>
-      <span>correctness {point.y} / 50</span>
-      <span>net savings {point.savingsPct === null ? "—" : `${point.savingsPct}%`}</span>
-      <span>
-        {point.z} {point.z === 1 ? "prompt" : "prompts"}
-      </span>
-    </div>
-  );
+function toDatum(point: ScatterPoint): ScatterDatum {
+  const rows = [
+    { label: "score", value: `${formatInt(point.total)} / 100` },
+    { label: "tokens", value: `${formatInt(point.tokensUsed)} (${formatPct(point.x)})` },
+    { label: "correctness", value: `${formatInt(point.y)} / 50` },
+    { label: "net savings", value: point.savingsPct === null ? "—" : formatPct(point.savingsPct) },
+    { label: point.z === 1 ? "prompt" : "prompts", value: formatInt(point.z) },
+  ];
+  return {
+    id: point.sessionId,
+    x: point.x,
+    y: point.y,
+    size: point.z,
+    group: point.challenge,
+    tooltip: { title: point.candidate, subtitle: point.challenge, rows },
+    announcement: `${point.candidate}, ${point.challenge}: ${rows.map((row) => `${row.label} ${row.value}`).join(", ")}.`,
+  };
 }
 
 function CorrectnessChart({ rows }: { rows: DashboardRow[] }) {
   const router = useRouter();
   const { points, medianX, medianY } = computeScatter(rows);
-  const challenges = [...new Set(points.map((point) => point.challenge))].sort();
-  const maxX = Math.max(100, ...points.map((point) => Math.ceil(point.x / 10) * 10));
+  const data = points.map(toDatum);
+  const summary =
+    points.length === 0
+      ? undefined
+      : `Scatter of ${formatInt(points.length)} scored sessions: tokens used against correctness. ` +
+        `Median tokens ${medianX === null ? "—" : formatPct(medianX)} of budget, median correctness ${medianY === null ? "—" : formatNumber(medianY)} of 50.`;
 
   return (
-    <Panel
+    <ChartFrame
       title="Correctness vs token efficiency"
-      caption="Each dot is a scored session. Left is cheaper, up is more correct. Dashed lines are the medians; click a dot to open its scorecard."
+      description="Each marker is a scored session, sized by prompt count. Left is cheaper, up is more correct; dashed lines are the medians. Click or press Enter on a marker to open its scorecard."
+      headingLevel={2}
+      skeleton="scatter"
+      data={points}
+      columns={SCATTER_COLUMNS}
+      summary={summary}
+      emptyMessage="0 scored sessions match these filters, so there is nothing to plot."
+      footer={
+        points.length > 0 ? (
+          <p className="text-xs text-muted-foreground @min-[900px]:hidden">
+            Top left is efficient and correct, top right correct but token-heavy, bottom left efficient but incomplete, bottom right costly and incomplete.
+          </p>
+        ) : null
+      }
     >
-      {points.length === 0 ? (
-        <ChartEmpty message="0 scored sessions match these filters, so there is nothing to plot." />
-      ) : (
-        <div className="relative h-64" role="img" aria-label={`Scatter of ${points.length} sessions: tokens used against correctness`}>
-          <ResponsiveContainer width="100%" height="100%">
-            <ScatterChart margin={{ top: 8, right: 12, bottom: 20, left: 0 }}>
-              <CartesianGrid stroke="var(--border)" />
-              <XAxis
-                type="number"
-                dataKey="x"
-                name="Tokens used"
-                unit="%"
-                domain={[0, maxX]}
-                tick={TICK}
-                tickLine={false}
-                label={{ value: "Tokens used, % of budget", position: "insideBottom", offset: -12, style: { ...TICK, fontFamily: "var(--font-geist-sans)" } }}
-              />
-              <YAxis
-                type="number"
-                dataKey="y"
-                name="Correctness"
-                domain={[0, 50]}
-                ticks={[0, 10, 20, 30, 40, 50]}
-                tick={TICK}
-                tickLine={false}
-                width={32}
-              />
-              <ZAxis type="number" dataKey="z" range={[48, 200]} name="Prompts" />
-              <Tooltip content={ScatterTooltip} cursor={{ strokeDasharray: "3 3", stroke: "var(--border)" }} isAnimationActive={false} />
-              {medianX !== null ? <ReferenceLine x={medianX} stroke="var(--muted-foreground)" strokeDasharray="4 4" /> : null}
-              {medianY !== null ? <ReferenceLine y={medianY} stroke="var(--muted-foreground)" strokeDasharray="4 4" /> : null}
-              {challenges.length > 1 ? (
-                <Legend iconType="square" iconSize={8} verticalAlign="top" align="right" wrapperStyle={{ fontSize: 11 }} />
-              ) : null}
-              {challenges.map((challenge, index) => (
-                <Scatter
-                  key={challenge}
-                  name={challenge}
-                  data={points.filter((point) => point.challenge === challenge)}
-                  fill={SERIES_COLORS[index % SERIES_COLORS.length]}
-                  shape={SERIES_SHAPES[index % SERIES_SHAPES.length]}
-                  isAnimationActive={false}
-                  cursor="pointer"
-                  onClick={(data: unknown) => {
-                    const point = (data as { payload?: ScatterPoint; sessionId?: string } | undefined);
-                    const id = point?.payload?.sessionId ?? point?.sessionId;
-                    if (id) router.push(`/evaluator/sessions/${id}`);
-                  }}
-                />
-              ))}
-            </ScatterChart>
-          </ResponsiveContainer>
-          <span className="pointer-events-none absolute top-2 left-10 font-mono text-xs text-muted-foreground">efficient and correct</span>
-          <span className="pointer-events-none absolute top-2 right-4 hidden font-mono text-xs text-muted-foreground sm:inline">correct, token-heavy</span>
-          <span className="pointer-events-none absolute bottom-10 left-10 font-mono text-xs text-muted-foreground">efficient, incomplete</span>
-          <span className="pointer-events-none absolute right-4 bottom-10 font-mono text-xs text-muted-foreground">costly and incomplete</span>
-        </div>
+      {({ width, height }) => (
+        <LazyScatterPlot
+          width={width}
+          height={height}
+          points={data}
+          xMin={100}
+          yDomain={[0, 50]}
+          xLabel="tokens, % of budget"
+          yLabel="correctness / 50"
+          formatX={(value) => `${formatInt(value)}%`}
+          formatY={formatInt}
+          medianX={medianX}
+          medianY={medianY}
+          quadrants={QUADRANTS}
+          onSelect={(id) => router.push(`/evaluator/sessions/${id}`)}
+          ariaLabel={`Scatter of ${points.length} sessions: tokens used against correctness`}
+        />
       )}
-    </Panel>
+    </ChartFrame>
   );
 }
+
+const COMPONENT_SERIES: BarSeries[] = [
+  { key: "promptQuality", label: "Prompt Quality", color: "chart1", stack: "score" },
+  { key: "promptImprovement", label: "Prompt Improvement", color: "chart2", stack: "score" },
+  { key: "testCases", label: "Test Cases", color: "chart3", stack: "score" },
+  { key: "debugTestCases", label: "Debug Test Cases", color: "chart4", stack: "score" },
+];
+
+const total = (row: ChallengeAverages) => row.promptQuality + row.promptImprovement + row.testCases + row.debugTestCases;
+const points = (value: number) => formatNumber(value);
+
+const AVERAGE_COLUMNS: ChartColumn<ChallengeAverages>[] = [
+  { key: "challenge", header: "Challenge" },
+  { key: "sessions", header: "Sessions", format: (_, row) => formatInt(row.sessions) },
+  { key: "promptQuality", header: "Prompt Quality", format: (_, row) => points(row.promptQuality) },
+  { key: "promptImprovement", header: "Prompt Improvement", format: (_, row) => points(row.promptImprovement) },
+  { key: "testCases", header: "Test Cases", format: (_, row) => points(row.testCases) },
+  { key: "debugTestCases", header: "Debug Test Cases", format: (_, row) => points(row.debugTestCases) },
+];
 
 function AverageChart({ rows }: { rows: DashboardRow[] }) {
   const data = computeChallengeAverages(rows);
+  const best = data.reduce<ChallengeAverages | null>((top, row) => (top === null || total(row) > total(top) ? row : top), null);
+  const summary = best
+    ? `Stacked average component scores for ${formatInt(data.length)} ${data.length === 1 ? "challenge" : "challenges"}; the highest average total is ${points(total(best))} of 100 on ${best.challenge}.`
+    : undefined;
   return (
-    <Panel title="Average component scores by challenge" caption="Mean points per component across scored sessions, stacked to the average total.">
-      {data.length === 0 ? (
-        <ChartEmpty message="0 scored sessions match these filters, so there are no averages." />
-      ) : (
-        <div className="h-64" role="img" aria-label={`Stacked bars of average component scores for ${data.length} challenges`}>
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
-              <CartesianGrid vertical={false} stroke="var(--border)" />
-              <XAxis dataKey="challenge" tick={TICK} tickLine={false} axisLine={false} />
-              <YAxis domain={[0, 100]} tick={TICK} tickLine={false} axisLine={false} width={32} />
-              <Tooltip
-                isAnimationActive={false}
-                cursor={{ fill: "var(--muted)" }}
-                contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 6, fontSize: 12, fontFamily: "var(--font-geist-mono)" }}
-              />
-              <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: 11 }} />
-              <Bar dataKey="promptQuality" name="Prompt Quality" stackId="a" fill="var(--chart-1)" isAnimationActive={false} />
-              <Bar dataKey="promptImprovement" name="Prompt Improvement" stackId="a" fill="var(--chart-2)" isAnimationActive={false} />
-              <Bar dataKey="testCases" name="Test Cases" stackId="a" fill="var(--chart-3)" isAnimationActive={false} />
-              <Bar dataKey="debugTestCases" name="Debug Test Cases" stackId="a" fill="var(--chart-4)" isAnimationActive={false} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+    <ChartFrame
+      title="Average component scores by challenge"
+      description="Mean points per component across scored sessions, stacked to the average total out of 100."
+      headingLevel={2}
+      data={data}
+      columns={AVERAGE_COLUMNS}
+      summary={summary}
+      emptyMessage="0 scored sessions match these filters, so there are no averages."
+    >
+      {({ width, height }) => (
+        <LazyBars
+          width={width}
+          height={height}
+          data={data}
+          categoryKey="challenge"
+          series={COMPONENT_SERIES}
+          yMax={100}
+          formatValue={points}
+          totals
+          tooltipExtra={(row) => [{ label: "sessions", value: formatInt(typeof row.sessions === "number" ? row.sessions : 0) }]}
+        />
       )}
-    </Panel>
+    </ChartFrame>
   );
 }
 
+/** Scatter and stacked bars side by side from a 1100px container, stacked below it. */
 export function DashboardCharts({ rows }: { rows: DashboardRow[] }) {
   return (
-    <div className="grid gap-4 min-[1100px]:grid-cols-2">
-      <CorrectnessChart rows={rows} />
-      <AverageChart rows={rows} />
+    <div className="@container min-w-0">
+      <div className="grid min-w-0 gap-4 @min-[1100px]:grid-cols-2 [&>*]:min-w-0">
+        <CorrectnessChart rows={rows} />
+        <AverageChart rows={rows} />
+      </div>
     </div>
   );
 }

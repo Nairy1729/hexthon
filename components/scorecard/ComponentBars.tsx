@@ -4,10 +4,10 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { MeterBar } from "@/components/charts/MeterBar";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { TONE_BAR, formatUtc, percentOf, toneForPercent } from "@/lib/scoring/display";
+import { formatUtc } from "@/lib/scoring/display";
 import type { ScoreComponent, ScoreOverride } from "@/lib/db/schema";
 import { effectiveComponents } from "@/lib/scoring/overrides";
 import { COMPONENT_LABELS } from "@/lib/scoring/types";
@@ -34,7 +34,6 @@ export function ComponentBars({
         const item = effective[index];
         const shown = item?.score ?? component.score;
         const override = item?.override ?? null;
-        const percent = percentOf(shown, component.max);
         return (
           <AccordionItem key={component.key} value={component.key} className="border-border">
             <AccordionTrigger className="px-3 py-2 hover:no-underline">
@@ -66,11 +65,10 @@ export function ComponentBars({
                     <span className="text-muted-foreground"> / {component.max}</span>
                   </span>
                 </div>
-                <Progress
-                  value={percent}
-                  className="h-1"
-                  indicatorClassName={TONE_BAR[toneForPercent(percent)]}
-                  aria-label={`${COMPONENT_LABELS[component.key]} ${shown} of ${component.max}`}
+                <MeterBar
+                  value={shown}
+                  max={component.max}
+                  label={`${COMPONENT_LABELS[component.key]} ${shown} of ${component.max}`}
                 />
               </div>
             </AccordionTrigger>

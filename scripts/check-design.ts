@@ -4,7 +4,7 @@ import path from "node:path";
 /**
  * Fails when app/ or components/ break the Ledger design rules (docs/DESIGN.md):
  * no hex colors outside the token file, no large radii or heavy shadows, no
- * gradients or blur, no emoji. Run as `pnpm check:design`; part of `pnpm lint`.
+ * gradients or blur, no emoji, and no recharts import outside components/charts/. Run as `pnpm check:design`; part of `pnpm lint`.
  */
 const ROOTS = ["app", "components"];
 const TOKEN_FILES = new Set([path.normalize("app/globals.css")]);
@@ -25,11 +25,23 @@ function isAmbient(file: string): boolean {
   return path.normalize(file).endsWith(path.normalize("components/landing/Ambient.tsx"));
 }
 
+/** recharts is imported only by the shared chart layer, which keeps it lazily loaded. */
+const RECHARTS_IMPORT = /\bfrom\s+["']recharts(?:\/[^"']*)?["']|\bimport\s*\(\s*["']recharts|\brequire\s*\(\s*["']recharts|^\s*import\s+["']recharts/;
+
+function importsRechartsOutsideCharts(file: string): boolean {
+  const normalized = file.replace(/\\/g, "/").replace(/^\.\//, "");
+  return /^(?:app|components)\//.test(normalized) && !normalized.startsWith("components/charts/");
+}
+
 export type Violation = { file: string; line: number; rule: string; text: string };
 
 export function scanSource(file: string, source: string): Violation[] {
   const found: Violation[] = [];
+  const guardRecharts = importsRechartsOutsideCharts(file);
   source.split(/\r?\n/).forEach((text, index) => {
+    if (guardRecharts && RECHARTS_IMPORT.test(text)) {
+      found.push({ file, line: index + 1, rule: "recharts outside components/charts", text: text.trim().slice(0, 100) });
+    }
     // A literal "#" inside an href or an anchor is not a color.
     const scrubbed = text.replace(/href=["']#[^"']*["']/g, "").replace(/&#\d+;/g, "");
     for (const rule of RULES) {
@@ -64,7 +76,7 @@ const entry = process.argv[1] ?? "";
 if (entry.endsWith("check-design.ts")) {
   const violations = checkDesign();
   if (violations.length === 0) {
-    console.log("check:design  ok  no hex colors, palette classes, large radii, heavy shadows, gradients, blur or emoji");
+    console.log("check:design  ok  no hex colors, palette classes, large radii, heavy shadows, gradients, blur, emoji or stray recharts imports");
   } else {
     for (const v of violations) console.error(`${v.file}:${v.line}  ${v.rule}  ${v.text}`);
     console.error(`check:design  ${violations.length} violation(s)`);

@@ -1,19 +1,20 @@
 ﻿"use client";
 
-import dynamic from "next/dynamic";
-import { Skeleton } from "@/components/ui/skeleton";
+import type { ChartHeight } from "@/components/charts/theme";
 import type { TokenTurnStats } from "@/lib/db/schema";
+import { TokenChart } from "./TokenChart";
 
-const TokenChart = dynamic(() => import("./TokenChart").then((module) => module.TokenChart), {
-  ssr: false,
-  loading: () => <Skeleton className="w-full" style={{ height: 160 }} />,
-});
-
-/** TokenChart loaded on the client only, with a placeholder of the same height so the page does not shift. */
-export function LazyTokenChart({ perTurn, yMax, height = 160 }: { perTurn: TokenTurnStats[]; yMax?: number; height?: number }) {
-  return (
-    <div style={{ minHeight: height }}>
-      <TokenChart perTurn={perTurn} yMax={yMax} height={height} />
-    </div>
-  );
+/** TokenChart; its frame reserves the body height and recharts loads on the client only, so the page does not shift. */
+export function LazyTokenChart({
+  perTurn,
+  yMax,
+  height = "dense",
+  emptyMessage,
+}: {
+  perTurn: TokenTurnStats[];
+  yMax?: number;
+  height?: ChartHeight;
+  emptyMessage?: string;
+}) {
+  return <TokenChart perTurn={perTurn} yMax={yMax} height={height} emptyMessage={emptyMessage} />;
 }

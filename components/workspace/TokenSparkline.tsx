@@ -1,32 +1,13 @@
 "use client";
 
-import {
-  Bar,
-  BarChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-  type TooltipContentProps,
-} from "recharts";
-import { sparklineRows, type SparkRow } from "@/lib/tokens/meter";
+import { SparkBars, type SparkDatum } from "@/components/charts/SparkBars";
+import { formatInt } from "@/lib/format/number";
+import { sparklineRows } from "@/lib/tokens/meter";
 import type { PerTurnStats } from "@/lib/tokens/ledger";
 
-function SparkTooltip({ active, payload }: TooltipContentProps) {
-  if (!active || !payload || payload.length === 0) return null;
-  const row = payload[0]?.payload as SparkRow | undefined;
-  if (!row) return null;
-  return (
-    <div className="rounded-md border border-border bg-popover px-2 py-1 font-mono text-xs text-popover-foreground">
-      {row.tooltip}
-    </div>
-  );
-}
-
 /**
- * The last 12 turns: prompt tokens sent (indigo) stacked with completion
- * tokens (zinc), and a dashed outline for what the naive request would have
- * cost. The raw bar sits on its own hidden axis so it overlaps the stack.
+ * The last 12 turns: prompt tokens sent stacked with completion tokens, and a
+ * dashed outline for what the naive request would have cost.
  */
 export function TokenSparkline({ perTurn }: { perTurn: PerTurnStats[] }) {
   const rows = sparklineRows(perTurn);
@@ -37,41 +18,26 @@ export function TokenSparkline({ perTurn }: { perTurn: PerTurnStats[] }) {
       </p>
     );
   }
-  return (
-    <div className="h-9 w-full" role="img" aria-label={`Token use for the last ${rows.length} turns`}>
-      <ResponsiveContainer width="100%" height={36}>
-        <BarChart data={rows} margin={{ top: 2, right: 0, bottom: 0, left: 0 }} barCategoryGap={3}>
-          <XAxis xAxisId="sent" dataKey="label" hide />
-          <XAxis xAxisId="raw" dataKey="label" hide />
-          <YAxis hide domain={[0, "dataMax"]} />
-          <Tooltip content={SparkTooltip} cursor={false} isAnimationActive={false} />
-          <Bar
-            xAxisId="raw"
-            dataKey="raw"
-            className="fill-transparent stroke-muted-foreground"
-            fill="none"
-            stroke="var(--muted-foreground)"
-            strokeDasharray="2 2"
-            isAnimationActive={false}
-          />
-          <Bar
-            xAxisId="sent"
-            dataKey="prompt"
-            stackId="sent"
-            className="fill-primary"
-            fill="var(--primary)"
-            isAnimationActive={false}
-          />
-          <Bar
-            xAxisId="sent"
-            dataKey="completion"
-            stackId="sent"
-            className="fill-chart-2"
-            fill="var(--chart-2)"
-            isAnimationActive={false}
-          />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
-  );
+  const turns = perTurn.slice(-rows.length);
+  const data: SparkDatum[] = rows.map((row, index) => {
+    const turn = turns[index];
+    const techniques = turn && turn.techniques.length > 0 ? turn.techniques.join(", ") : "none";
+    return {
+      label: row.label,
+      prompt: row.prompt,
+      completion: row.completion,
+      raw: row.raw,
+      tooltip: {
+        title: `Turn ${row.turn}`,
+        rows: [
+          { label: "sent", value: formatInt(row.prompt) },
+          { label: "completion", value: formatInt(row.completion) },
+          { label: "raw", value: formatInt(row.raw) },
+          { label: "saved", value: formatInt(turn?.saved ?? Math.max(0, row.raw - row.prompt)) },
+          { label: "techniques", value: techniques },
+        ],
+      },
+    };
+  });
+  return <SparkBars data={data} ariaLabel={`Token use for the last ${rows.length} turns`} />;
 }
