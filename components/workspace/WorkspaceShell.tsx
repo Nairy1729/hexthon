@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { expireSession } from "@/app/actions/session";
+import { usePaletteAction } from "@/lib/palette/actions";
 import { toClosedReason } from "@/lib/stores/workspace";
 import {
   ResizableHandle,
@@ -108,6 +109,9 @@ function WorkspaceInner({
   useHydrateRuns(session.id);
   const runTests = useRunTests(session.id, true);
   useRunShortcut(() => void runTests());
+  usePaletteAction("run", () => void runTests());
+  usePaletteAction("submit", () => setSubmitOpen(true));
+  usePaletteAction("history", () => setHistoryOpen(true));
 
   // The server closed the session (submitted elsewhere, or the deadline passed):
   // re-render the page, which now shows the closed view.

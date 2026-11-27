@@ -5,6 +5,7 @@ import { ScoreNowPanel } from "@/components/scorecard/ScoreNowPanel";
 import { ScorecardContent } from "@/components/scorecard/ScorecardContent";
 import { ScorecardPending } from "@/components/scorecard/ScorecardPending";
 import { getPersona } from "@/lib/persona";
+import { getShareState } from "@/lib/share/service";
 import { getScorecardRecord, getScorecardView } from "@/lib/scoring/service";
 import { getSessionState } from "@/lib/session/queries";
 import { isClosedPhase, sessionIdParamSchema } from "@/lib/session/schemas";
@@ -51,7 +52,7 @@ export default async function EvaluatorScorecardPage({
   if (view) {
     return (
       <main>
-        <ScorecardContent view={view} />
+        <ScorecardContent view={view} share={await getShareState(sessionId)} />
       </main>
     );
   }

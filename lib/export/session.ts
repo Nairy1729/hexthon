@@ -19,6 +19,8 @@ export const INTEGRITY_TYPES = [
   "resubmit",
   "submit",
   "time_expired",
+  "provider_fallback",
+  "scorecard_viewed",
 ] as const;
 
 export type ExportComponent = {

@@ -3,7 +3,7 @@ import { formatUsd, TOKEN_BADGE_LABEL } from "@/lib/scoring/display";
 import { formatInt } from "@/lib/session/display";
 import type { TokenEfficiency } from "@/lib/scoring/types";
 import { techniqueChips } from "@/lib/tokens/meter";
-import { TokenChart } from "./TokenChart";
+import { LazyTokenChart } from "./LazyTokenChart";
 
 function Cell({ label, value }: { label: string; value: string }) {
   return (
@@ -49,7 +49,7 @@ export function TokenEfficiencyCard({ tokens }: { tokens: TokenEfficiency }) {
 
       {perTurn.length > 0 ? (
         <div className="border border-border px-3 py-2">
-          <TokenChart perTurn={perTurn} />
+          <LazyTokenChart perTurn={perTurn} />
         </div>
       ) : (
         <p className="border border-border px-3 py-3 text-sm text-muted-foreground">

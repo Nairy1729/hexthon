@@ -27,6 +27,7 @@ export function TotalScore({
     <div className="flex flex-col items-center gap-2">
       <div className="ledger-ring relative" style={{ width: SIZE, height: SIZE }}>
         <svg
+          className="print:hidden"
           width={SIZE}
           height={SIZE}
           viewBox={`0 0 ${SIZE} ${SIZE}`}
@@ -59,7 +60,7 @@ export function TotalScore({
             className={`ledger-ring-arc ${TONE_STROKE[tone]}`}
           />
         </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <div className="absolute inset-0 flex flex-col items-center justify-center print:static print:size-full print:border print:border-foreground">
           <span
             className={`font-mono font-semibold ${size === 96 ? "text-base" : "text-sm"}`}
             data-testid="total-score"

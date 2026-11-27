@@ -11,6 +11,7 @@ import {
   type SortingState,
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown, Loader2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -331,6 +332,15 @@ export function SessionsTable({ rows, filters }: { rows: DashboardRow[]; filters
           {selectedIds.length > 0 ? ` · ${selectedIds.length} selected` : ""}
         </span>
         <div className="ml-auto flex gap-2">
+          {selectedIds.length >= 2 && selectedIds.length <= 3 ? (
+            <Button asChild size="sm">
+              <Link href={`/evaluator/compare?ids=${selectedIds.join(",")}`}>Compare selected ({selectedIds.length})</Link>
+            </Button>
+          ) : (
+            <Button type="button" size="sm" disabled title="Tick 2 or 3 rows to compare">
+              Compare selected{selectedIds.length > 0 ? ` (${selectedIds.length})` : ""}
+            </Button>
+          )}
           <ExportButton
             label={`Export selected${selectedIds.length > 0 ? ` (${selectedIds.length})` : ""}`}
             url={`/api/export/sessions.xlsx?ids=${selectedIds.join(",")}`}

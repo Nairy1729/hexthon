@@ -1,4 +1,4 @@
-import { DashboardCharts } from "@/components/evaluator/DashboardCharts";
+import { LazyDashboardCharts } from "@/components/evaluator/LazyDashboardCharts";
 import { FiltersBar } from "@/components/evaluator/FiltersBar";
 import { SessionsTable } from "@/components/evaluator/SessionsTable";
 import { StatTiles } from "@/components/evaluator/StatTiles";
@@ -26,7 +26,7 @@ export default async function EvaluatorCandidatesPage({
       <div className="flex flex-col gap-4 px-4 py-4">
         <StatTiles tiles={computeTiles(rows)} />
         <FiltersBar filters={filters} challenges={challenges} />
-        <DashboardCharts rows={rows} />
+        <LazyDashboardCharts rows={rows} />
         <SessionsTable key={JSON.stringify(filters)} rows={rows} filters={filters} />
       </div>
     </main>

@@ -229,3 +229,44 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Print: A4, 12pt, black on white, mono tables. The ring prints as a bordered
+ * number, charts as data tables (each chart ships its own), accordions open.
+ */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm;
+  }
+  html {
+    font-size: 12pt;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  [data-sonner-toaster],
+  [data-slot="tooltip-content"] {
+    display: none !important;
+  }
+  [data-slot="accordion-content"] {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  [data-slot="accordion-trigger-icon"] {
+    display: none !important;
+  }
+  table {
+    font-family: var(--font-geist-mono), monospace;
+    break-inside: auto;
+  }
+  tr,
+  li {
+    break-inside: avoid;
+  }
+  .ledger-ring-arc {
+    animation: none;
+  }
+}

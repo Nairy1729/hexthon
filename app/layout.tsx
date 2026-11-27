@@ -3,10 +3,12 @@ import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { CommandPalette } from "@/components/palette/CommandPalette";
 import { HideOnRoutes } from "@/components/shell/HideOnRoutes";
 import { TopNav } from "@/components/shell/TopNav";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { getPersona } from "@/lib/persona";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,11 +17,12 @@ export const metadata: Metadata = {
     "Measure how well developers build software with an AI assistant, and how efficiently they use tokens.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const persona = await getPersona();
   return (
     <html
       lang="en"
@@ -34,6 +37,7 @@ export default function RootLayout({
                 <TopNav />
               </HideOnRoutes>
               {children}
+              <CommandPalette persona={persona} />
               <Toaster />
             </TooltipProvider>
           </QueryProvider>

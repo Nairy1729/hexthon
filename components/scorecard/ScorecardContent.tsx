@@ -1,7 +1,6 @@
 import { AlertTriangle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Separator } from "@/components/ui/separator";
-import { ExportButton } from "@/components/evaluator/ExportButton";
 import { Timeline } from "@/components/timeline/Timeline";
 import { formatUtc } from "@/lib/scoring/display";
 import type { ScorecardView } from "@/lib/scoring/view";
@@ -12,6 +11,7 @@ import { EvaluatorNote } from "./EvaluatorNote";
 import { HiddenTestsTable } from "./HiddenTestsTable";
 import { IntegrityLog } from "./IntegrityLog";
 import { RecomputeButton } from "./RecomputeButton";
+import { ScorecardActions } from "./ScorecardActions";
 import { ScorecardHeader } from "./ScorecardHeader";
 import { TokenEfficiencyCard } from "./TokenEfficiencyCard";
 import { TotalScore } from "./TotalScore";
@@ -21,19 +21,24 @@ import { TranscriptSection } from "./TranscriptSection";
  * One scorecard, for either audience. The candidate's copy was redacted when
  * the view was built, and has no evaluator sections to render.
  */
-export function ScorecardContent({ view }: { view: ScorecardView }) {
+export function ScorecardContent({
+  view,
+  share,
+}: {
+  view: ScorecardView;
+  /** The evaluator's share-link state; omitted for a candidate and for a share link itself. */
+  share?: { active: boolean; expiresAt: string | null };
+}) {
   const { scorecard, header, evaluator } = view;
   const warning = scorecard.breakdown.meta.warning;
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-4">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-3 print:block">
         <div className="min-w-0 flex-1">
           <ScorecardHeader header={header} />
         </div>
-        {evaluator ? (
-          <ExportButton url={`/api/export/sessions.xlsx?ids=${view.sessionId}`} label="Export .xlsx" />
-        ) : null}
+        <ScorecardActions sessionId={view.sessionId} evaluator={Boolean(evaluator)} share={share} />
       </div>
 
       {warning ? (
@@ -60,7 +65,7 @@ export function ScorecardContent({ view }: { view: ScorecardView }) {
 
       <Separator />
 
-      <section aria-labelledby="timeline" className="flex flex-col gap-2">
+      <section aria-labelledby="timeline" className="flex flex-col gap-2 print:break-before-page">
         <div className="flex items-baseline justify-between gap-2">
           <h2 id="timeline" className="text-sm font-medium">
             Timeline
@@ -79,7 +84,7 @@ export function ScorecardContent({ view }: { view: ScorecardView }) {
       </section>
 
       {evaluator ? (
-        <>
+        <div className="flex flex-col gap-4 print:break-before-page">
           <Separator />
           {evaluator.defect ? <DefectCard defect={evaluator.defect} language={header.language} /> : null}
           <HiddenTestsTable details={evaluator.hiddenDetails} />
@@ -94,7 +99,7 @@ export function ScorecardContent({ view }: { view: ScorecardView }) {
             </p>
             <RecomputeButton sessionId={view.sessionId} version={scorecard.version} />
           </div>
-        </>
+        </div>
       ) : null}
     </div>
   );
