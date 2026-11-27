@@ -40,7 +40,7 @@ const components: Components = {
   ),
   a: ({ className, ...props }) => (
     <a
-      className={cn("text-indigo-600 underline underline-offset-2 dark:text-indigo-400", className)}
+      className={cn("text-info underline underline-offset-2", className)}
       target="_blank"
       rel="noreferrer"
       {...props}

@@ -42,7 +42,7 @@ export function TestMultiSelect({
                   onCheckedChange={(next) => onChange(next === true ? [...value, name] : value.filter((item) => item !== name))}
                 />
                 <span className="font-mono text-xs">{name}</span>
-                {options.includes(name) ? null : <span className="text-xs text-red-600 dark:text-red-400">unknown</span>}
+                {options.includes(name) ? null : <span className="text-xs text-fail">unknown</span>}
               </label>
             );
           })

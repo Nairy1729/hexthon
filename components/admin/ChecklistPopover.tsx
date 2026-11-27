@@ -30,8 +30,8 @@ export function ChecklistPopover({
             className={cn(
               "font-mono",
               checklist?.passed
-                ? "border-emerald-600/40 text-emerald-700 dark:text-emerald-400"
-                : "border-amber-600/40 text-amber-700 dark:text-amber-400",
+                ? "border-pass/40 text-pass"
+                : "border-warn/40 text-warn",
             )}
           >
             {passing}/{total}
@@ -51,9 +51,9 @@ export function ChecklistPopover({
           {(checklist?.items ?? []).map((item) => (
             <li key={item.key} className="flex items-start gap-2 px-3 py-2">
               {item.passed ? (
-                <Check className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label="Passes" />
+                <Check className="mt-0.5 size-4 shrink-0 text-pass" aria-label="Passes" />
               ) : (
-                <X className="mt-0.5 size-4 shrink-0 text-red-600 dark:text-red-400" aria-label="Fails" />
+                <X className="mt-0.5 size-4 shrink-0 text-fail" aria-label="Fails" />
               )}
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-medium">{item.label}</p>
@@ -64,7 +64,7 @@ export function ChecklistPopover({
                   href={`/admin/challenges/${challengeId}/edit?tab=${item.tab}`}
                   scroll={false}
                   onClick={() => onNavigate(item.tab)}
-                  className="shrink-0 text-xs text-indigo-600 underline underline-offset-2 dark:text-indigo-400"
+                  className="shrink-0 text-xs text-info underline underline-offset-2"
                 >
                   Fix
                 </Link>

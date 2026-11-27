@@ -45,14 +45,14 @@ export function DefectBanner({
     return (
       <div
         role="status"
-        className="flex shrink-0 items-center justify-between gap-3 border-b border-l-4 border-emerald-600/30 border-l-emerald-600 bg-emerald-600/10 px-3 py-2"
+        className="flex shrink-0 items-center justify-between gap-3 border-b border-l-4 border-pass/30 border-l-emerald-600 bg-pass/10 px-3 py-2"
       >
         <div className="flex min-w-0 items-start gap-2">
           <CheckCircle2
-            className="mt-0.5 size-4 shrink-0 text-emerald-700 dark:text-emerald-400"
+            className="mt-0.5 size-4 shrink-0 text-pass"
             aria-hidden="true"
           />
-          <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+          <p className="text-sm font-semibold text-pass">
             Defect fixed — all <span className="font-mono">{baseline?.total ?? 0}</span> tests
             pass. Submit when ready.
           </p>
@@ -68,16 +68,16 @@ export function DefectBanner({
     <div
       role="status"
       className={cn(
-        "flex shrink-0 flex-col gap-1 border-b border-l-4 border-amber-600/30 border-l-amber-600 bg-amber-600/10 px-3 py-2",
+        "flex shrink-0 flex-col gap-1 border-b border-l-4 border-warn/30 border-l-amber-600 bg-warn/10 px-3 py-2",
       )}
     >
       <div className="flex items-start gap-2">
         <TriangleAlert
-          className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400"
+          className="mt-0.5 size-4 shrink-0 text-warn"
           aria-hidden="true"
         />
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-amber-700 dark:text-amber-400">
+          <p className="text-sm font-semibold text-warn">
             A defect was introduced into your solution
           </p>
           {baseline ? (

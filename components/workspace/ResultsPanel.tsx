@@ -97,7 +97,7 @@ function ProgramFailure({ failure }: { failure: NonNullable<CandidateRunDto["fai
       <AlertTitle className="font-mono text-xs">{failure.title}</AlertTitle>
       <AlertDescription>
         <p>The program could not run, so no tests were scored.</p>
-        <pre className="mt-2 max-h-48 overflow-auto rounded-md border border-red-600/30 bg-red-600/10 p-2 font-mono text-xs text-red-700 dark:text-red-300">
+        <pre className="mt-2 max-h-48 overflow-auto rounded-md border border-fail/30 bg-fail/10 p-2 font-mono text-xs text-fail">
           {failure.stderr.trimEnd()}
         </pre>
       </AlertDescription>

@@ -65,7 +65,7 @@ export function EvaluatorNote({ sessionId, initial }: { sessionId: string; initi
           {value.length} / {MAX_NOTE_CHARS}
         </span>
         {justSaved && !dirty ? (
-          <span className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400" role="status">
+          <span className="flex items-center gap-1 text-xs text-pass" role="status">
             <Check className="size-3" aria-hidden="true" />
             Saved
           </span>

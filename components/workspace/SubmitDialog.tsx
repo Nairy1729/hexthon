@@ -152,8 +152,8 @@ export function SubmitDialog({
 
         {debugging && !defectFixed ? (
           <Alert>
-            <AlertTriangle className="text-amber-600 dark:text-amber-400" />
-            <AlertDescription className="text-amber-700 dark:text-amber-400">
+            <AlertTriangle className="text-warn" />
+            <AlertDescription className="text-warn">
               Debug Test Cases will be scored on your latest run
             </AlertDescription>
           </Alert>
@@ -161,8 +161,8 @@ export function SubmitDialog({
 
         {best && stale ? (
           <Alert>
-            <AlertTriangle className="text-amber-600 dark:text-amber-400" />
-            <AlertDescription className="text-amber-700 dark:text-amber-400">
+            <AlertTriangle className="text-warn" />
+            <AlertDescription className="text-warn">
               Your current code has not been run since your last edit
             </AlertDescription>
           </Alert>

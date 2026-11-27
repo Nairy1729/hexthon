@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { AlertTriangle, ArrowLeft, Eye, EyeOff, Info, Loader2, Save, Upload } from "lucide-react";
 import Link from "next/link";
@@ -226,12 +226,12 @@ export function ChallengeEditor({
           </Link>
         </Button>
         <h1 className="min-w-0 truncate text-base font-semibold tracking-tight">{challenge?.title ?? "New challenge"}</h1>
-        <Badge variant={isPublished ? "default" : "secondary"} className={isPublished ? "bg-emerald-600 text-white" : undefined}>
+        <Badge variant={isPublished ? "default" : "secondary"} className={isPublished ? "bg-pass text-pass-foreground" : undefined}>
           {isPublished ? "Published" : "Draft"}
         </Badge>
         {anyDirty ? (
-          <span className="flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400" role="status">
-            <span className="size-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+          <span className="flex items-center gap-1 text-xs text-warn" role="status">
+            <span className="size-1.5 rounded-full bg-warn" aria-hidden="true" />
             Unsaved changes in {dirtyCount} {dirtyCount === 1 ? "tab" : "tabs"}
           </span>
         ) : null}
@@ -304,7 +304,7 @@ export function ChallengeEditor({
           {EDITOR_TABS.map((entry) => (
             <TabsTrigger key={entry.id} value={entry.id} disabled={!challengeId && entry.id !== "details"}>
               {entry.label}
-              {dirty[entry.id] ? <span className="ml-auto size-1.5 rounded-full bg-amber-500" aria-label="Unsaved" /> : null}
+              {dirty[entry.id] ? <span className="ml-auto size-1.5 rounded-full bg-warn" aria-label="Unsaved" /> : null}
             </TabsTrigger>
           ))}
         </TabsList>

@@ -1,6 +1,7 @@
 "use client";
 
 import Editor, { type OnMount } from "@monaco-editor/react";
+import { defineVerdictThemes, monacoThemeFor } from "@/lib/design/monaco";
 import { useRef } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BASE_EDITOR_OPTIONS, monoFontFamily } from "./monaco-setup";
@@ -50,7 +51,8 @@ export function MonacoEditor({
       height="100%"
       path={language === "python" ? "solution.py" : "solution.js"}
       language={language}
-      theme={dark ? "vs-dark" : "vs"}
+      theme={monacoThemeFor(dark ? "dark" : "light")}
+      beforeMount={defineVerdictThemes}
       value={value}
       onChange={(next) => onChange(next ?? "")}
       onMount={handleMount}

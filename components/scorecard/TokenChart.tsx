@@ -23,7 +23,7 @@ function ChartTooltip({ active, payload }: TooltipContentProps) {
   const row = payload[0]?.payload as Row | undefined;
   if (!row) return null;
   return (
-    <div className="rounded-md border border-border bg-popover px-2 py-1 font-mono text-xs text-popover-foreground shadow-sm">
+    <div className="rounded-md border border-border bg-popover px-2 py-1 font-mono text-xs text-popover-foreground">
       {`${row.label} · raw ${int(row.raw)} · sent ${int(row.sent)} · saved ${int(row.saved)} · ${row.techniques}`}
     </div>
   );

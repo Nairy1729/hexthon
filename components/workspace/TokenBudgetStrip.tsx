@@ -11,8 +11,8 @@ import { useWorkspaceStore } from "./workspace-store";
 
 const INDICATOR = {
   neutral: "bg-foreground/60",
-  amber: "bg-amber-500",
-  red: "bg-red-500",
+  amber: "bg-warn",
+  red: "bg-fail",
 } as const;
 
 /** The compact mirror of the token meter in the session bar: "4,210 / 12,000". */
@@ -24,8 +24,8 @@ export function TokenBudgetStrip({ budget }: { budget: number }) {
       <span
         className={cn(
           "font-mono text-xs tabular-nums text-muted-foreground",
-          tone === "amber" && "text-amber-600 dark:text-amber-400",
-          tone === "red" && "text-red-600 dark:text-red-400",
+          tone === "amber" && "text-warn",
+          tone === "red" && "text-fail",
         )}
       >
         {compactLine(used, budget)}

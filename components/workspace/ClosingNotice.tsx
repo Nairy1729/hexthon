@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -26,7 +26,7 @@ export function ClosingNotice({ title }: { title: string }) {
 
   return (
     <div className="mx-auto w-full max-w-xl px-4 py-8">
-      <Card className="shadow-sm">
+      <Card>
         <CardHeader>
           <CardTitle className="text-base">{title}</CardTitle>
           <CardDescription>

@@ -88,9 +88,9 @@ function genericFlip(language: AdminLanguage): TemplateValues {
 }
 
 const TONE_CLASS: Record<PreviewTone, string> = {
-  acceptable: "border-emerald-600/40 text-emerald-700 dark:text-emerald-400",
-  skipped: "border-amber-600/40 text-amber-700 dark:text-amber-400",
-  last_resort: "border-amber-600/40 text-amber-700 dark:text-amber-400",
+  acceptable: "border-pass/40 text-pass",
+  skipped: "border-warn/40 text-warn",
+  last_resort: "border-warn/40 text-warn",
 };
 
 function VerdictChip({ applied, failed, total }: { applied: boolean; failed: number; total: number }) {
@@ -115,7 +115,7 @@ function PreviewPanel({ result, language }: { result: PreviewResult; language: A
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="outline" className={cn(result.applied ? "border-emerald-600/40 text-emerald-700 dark:text-emerald-400" : "border-red-600/40 text-red-700 dark:text-red-400")}>
+        <Badge variant="outline" className={cn(result.applied ? "border-pass/40 text-pass" : "border-fail/40 text-fail")}>
           {result.applied ? "Applied" : "Not applied"}
         </Badge>
         <VerdictChip applied={result.applied} failed={result.failedCount} total={result.total} />

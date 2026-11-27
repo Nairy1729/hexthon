@@ -1,4 +1,4 @@
-import {
+﻿import {
   Card,
   CardDescription,
   CardHeader,
@@ -13,7 +13,7 @@ export function EmptyState({
   description: string;
 }) {
   return (
-    <Card className="shadow-sm">
+    <Card>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>

@@ -6,12 +6,12 @@ type Phase = SessionDto["phase"];
 
 const NEUTRAL = "border-border text-muted-foreground";
 const EMERALD =
-  "border-emerald-600/30 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400";
+  "border-pass/30 bg-pass/10 text-pass";
 const AMBER =
-  "border-amber-600/30 bg-amber-600/10 text-amber-700 dark:text-amber-400";
+  "border-warn/30 bg-warn/10 text-warn";
 const INDIGO =
-  "border-indigo-600/30 bg-indigo-600/10 text-indigo-700 dark:text-indigo-400";
-const RED = "border-red-600/30 bg-red-600/10 text-red-700 dark:text-red-400";
+  "border-info/30 bg-info/10 text-info";
+const RED = "border-fail/30 bg-fail/10 text-fail";
 
 const PHASES: Record<Phase, { label: string; className: string }> = {
   not_started: { label: "Not started", className: NEUTRAL },

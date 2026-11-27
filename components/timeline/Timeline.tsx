@@ -1,4 +1,4 @@
-import { Lock } from "lucide-react";
+﻿import { Lock } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -13,12 +13,12 @@ export function entryLabel(entry: CodeHistoryEntry): string {
 }
 
 function dotClass(entry: HistoryEntry): string {
-  if (entry.kind === "prompt") return "bg-indigo-600";
+  if (entry.kind === "prompt") return "bg-info";
   if (entry.kind === "phase") {
-    return entry.phase === "bug_injected" ? "bg-amber-600" : "bg-zinc-400 dark:bg-zinc-500";
+    return entry.phase === "bug_injected" ? "bg-warn" : "bg-muted-foreground";
   }
   const tone = runTone(entry);
-  return tone === "pass" ? "bg-emerald-600" : tone === "partial" ? "bg-amber-600" : "bg-red-600";
+  return tone === "pass" ? "bg-pass" : tone === "partial" ? "bg-warn" : "bg-fail";
 }
 
 function runSummary(entry: Extract<HistoryEntry, { kind: "run" }>): string {
@@ -53,7 +53,7 @@ function EntryBody({ entry }: { entry: HistoryEntry }) {
     <div className="flex items-center gap-2">
       <p className="font-mono text-sm">Phase: {entry.phase}</p>
       {entry.phase === "bug_injected" ? (
-        <Badge variant="outline" className="border-amber-600 text-amber-700 dark:text-amber-400">
+        <Badge variant="outline" className="border-warn text-warn">
           Defect injected
         </Badge>
       ) : null}

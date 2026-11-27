@@ -8,15 +8,15 @@ loader.config({ paths: { vs: "/monaco/vs" } });
 
 export function monoFontFamily(): string {
   const raw = getComputedStyle(document.documentElement)
-    .getPropertyValue("--font-jetbrains-mono")
+    .getPropertyValue("--font-geist-mono")
     .trim();
-  return raw ? `${raw}, monospace` : "'JetBrains Mono', monospace";
+  return raw ? `${raw}, monospace` : "var(--font-geist-mono), 'Geist Mono', monospace";
 }
 
 /** Font and layout shared by the editor, the diff viewer, and the read-only view. */
 export const BASE_EDITOR_OPTIONS = {
   fontSize: 13,
-  fontFamily: "'JetBrains Mono', monospace",
+  fontFamily: "var(--font-geist-mono), 'Geist Mono', monospace",
   minimap: { enabled: false },
   automaticLayout: true,
   scrollBeyondLastLine: false,

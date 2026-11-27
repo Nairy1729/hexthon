@@ -27,11 +27,11 @@ export function HintCards({
           key={hint.code}
           className={cn(
             "flex items-start gap-2 rounded-lg border border-border bg-card px-2 py-1.5 text-xs",
-            hint.severity === "warn" && "border-amber-500/50",
+            hint.severity === "warn" && "border-warn/50",
           )}
         >
           {hint.severity === "warn" ? (
-            <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+            <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warn" />
           ) : (
             <Info className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
           )}

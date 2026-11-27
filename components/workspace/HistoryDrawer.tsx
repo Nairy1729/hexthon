@@ -319,10 +319,10 @@ function HistoryBody({
                   {entryLabel(pair.older)} → {entryLabel(pair.newer)}
                 </span>
                 <span className="font-mono text-xs">
-                  <span className="text-emerald-700 dark:text-emerald-400">
+                  <span className="text-pass">
                     +{changes.added}
                   </span>{" "}
-                  <span className="text-red-700 dark:text-red-400">
+                  <span className="text-fail">
                     −{changes.removed}
                   </span>{" "}
                   <span className="text-muted-foreground">lines</span>

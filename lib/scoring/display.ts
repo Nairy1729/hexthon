@@ -14,15 +14,15 @@ export function percentOf(score: number, max: number): number {
 }
 
 export const TONE_BAR: Record<Tone, string> = {
-  pass: "bg-emerald-600",
-  warn: "bg-amber-600",
-  fail: "bg-red-600",
+  pass: "bg-pass",
+  warn: "bg-warn",
+  fail: "bg-fail",
 };
 
 export const TONE_STROKE: Record<Tone, string> = {
-  pass: "stroke-emerald-600",
-  warn: "stroke-amber-600",
-  fail: "stroke-red-600",
+  pass: "stroke-pass",
+  warn: "stroke-warn",
+  fail: "stroke-fail",
 };
 
 export const PHASE_REACHED_LABEL: Record<PhaseReached, string> = {

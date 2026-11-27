@@ -24,18 +24,18 @@ export function StatusIcon({ status, className }: { status: Status; className?: 
   const base = cn("size-4 shrink-0", className);
   switch (status) {
     case "passed":
-      return <Check className={cn(base, "text-emerald-600 dark:text-emerald-400")} aria-label="Passed" />;
+      return <Check className={cn(base, "text-pass")} aria-label="Passed" />;
     case "failed":
-      return <X className={cn(base, "text-red-600 dark:text-red-400")} aria-label="Failed" />;
+      return <X className={cn(base, "text-fail")} aria-label="Failed" />;
     case "error":
       return (
         <AlertTriangle
-          className={cn(base, "text-amber-600 dark:text-amber-400")}
+          className={cn(base, "text-warn")}
           aria-label="Runtime error"
         />
       );
     case "timed_out":
-      return <Clock className={cn(base, "text-amber-600 dark:text-amber-400")} aria-label="Timed out" />;
+      return <Clock className={cn(base, "text-warn")} aria-label="Timed out" />;
   }
 }
 
@@ -73,7 +73,7 @@ export function PublicResultRow({
   const stdoutLines = countLines(stdout);
   const showActual = result.status === "passed" || result.status === "failed";
   return (
-    <AccordionItem value={result.testCaseId} className={cn(highlight && "bg-amber-600/10")}>
+    <AccordionItem value={result.testCaseId} className={cn(highlight && "bg-warn/10")}>
       <AccordionTrigger className="items-center px-3 py-1.5">
         <span className="flex min-w-0 flex-1 items-center gap-2">
           <StatusIcon status={result.status} />
@@ -100,7 +100,7 @@ export function PublicResultRow({
           {result.stderr.trim() !== "" ? (
             <div className="min-w-0">
               <p className="mb-1 text-xs text-muted-foreground">stderr</p>
-              <pre className="max-h-40 overflow-auto rounded-md border border-red-600/30 bg-red-600/10 p-2 font-mono text-xs text-red-700 dark:text-red-300">
+              <pre className="max-h-40 overflow-auto rounded-md border border-fail/30 bg-fail/10 p-2 font-mono text-xs text-fail">
                 {result.stderr.trimEnd()}
               </pre>
             </div>

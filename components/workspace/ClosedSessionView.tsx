@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,
@@ -55,7 +55,7 @@ export function ClosedSessionView({
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6">
-      <Card className="shadow-sm">
+      <Card>
         <CardHeader>
           <CardTitle className="text-base">
             {submitted ? "Session submitted" : "Time expired"}
@@ -88,7 +88,7 @@ export function ClosedSessionView({
         </CardContent>
       </Card>
 
-      <Card className="gap-0 py-0 shadow-sm">
+      <Card className="gap-0 py-0">
         <CardHeader className="border-b border-border px-3 py-2">
           <div className="flex items-center justify-between gap-2">
             <CardTitle className="text-sm">Final code</CardTitle>
@@ -102,7 +102,7 @@ export function ClosedSessionView({
         </div>
       </Card>
 
-      <Card className="gap-0 py-0 shadow-sm">
+      <Card className="gap-0 py-0">
         <Accordion type="single" collapsible>
           <AccordionItem value="transcript" className="border-b-0">
             <AccordionTrigger className="px-3">

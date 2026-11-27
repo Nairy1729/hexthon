@@ -19,8 +19,10 @@ import {
 import { computeChallengeAverages, computeScatter, type ScatterPoint } from "@/lib/evaluator/stats";
 import type { DashboardRow } from "@/lib/evaluator/types";
 
-const TICK = { fontSize: 11, fontFamily: "var(--font-jetbrains-mono)", fill: "var(--muted-foreground)" };
-const SERIES_COLORS = ["var(--primary)", "var(--chart-2)", "var(--chart-4)", "var(--chart-1)", "var(--chart-3)"];
+const TICK = { fontSize: 11, fontFamily: "var(--font-geist-mono)", fill: "var(--muted-foreground)" };
+// Challenges are told apart by shape first (circle, square, triangle), then by fill: accent, pass, warn.
+const SERIES_COLORS = ["var(--chart-1)", "var(--chart-3)", "var(--chart-4)"];
+const SERIES_SHAPES = ["circle", "square", "triangle"] as const;
 
 function Panel({ title, caption, children }: { title: string; caption: string; children: React.ReactNode }) {
   return (
@@ -47,7 +49,7 @@ function ScatterTooltip({ active, payload }: TooltipContentProps) {
   const point = payload[0]?.payload as ScatterPoint | undefined;
   if (!point) return null;
   return (
-    <div className="flex flex-col gap-0.5 rounded-md border border-border bg-popover px-2 py-1.5 font-mono text-xs text-popover-foreground shadow-sm">
+    <div className="flex flex-col gap-0.5 rounded-md border border-border bg-popover px-2 py-1.5 font-mono text-xs text-popover-foreground">
       <span className="font-sans text-sm font-medium">{point.candidate}</span>
       <span className="font-sans text-muted-foreground">{point.challenge}</span>
       <span>score {point.total} / 100</span>
@@ -106,7 +108,7 @@ function CorrectnessChart({ rows }: { rows: DashboardRow[] }) {
               {medianX !== null ? <ReferenceLine x={medianX} stroke="var(--muted-foreground)" strokeDasharray="4 4" /> : null}
               {medianY !== null ? <ReferenceLine y={medianY} stroke="var(--muted-foreground)" strokeDasharray="4 4" /> : null}
               {challenges.length > 1 ? (
-                <Legend iconType="circle" iconSize={8} verticalAlign="top" align="right" wrapperStyle={{ fontSize: 11 }} />
+                <Legend iconType="square" iconSize={8} verticalAlign="top" align="right" wrapperStyle={{ fontSize: 11 }} />
               ) : null}
               {challenges.map((challenge, index) => (
                 <Scatter
@@ -114,7 +116,7 @@ function CorrectnessChart({ rows }: { rows: DashboardRow[] }) {
                   name={challenge}
                   data={points.filter((point) => point.challenge === challenge)}
                   fill={SERIES_COLORS[index % SERIES_COLORS.length]}
-                  fillOpacity={0.85}
+                  shape={SERIES_SHAPES[index % SERIES_SHAPES.length]}
                   isAnimationActive={false}
                   cursor="pointer"
                   onClick={(data: unknown) => {
@@ -152,13 +154,13 @@ function AverageChart({ rows }: { rows: DashboardRow[] }) {
               <Tooltip
                 isAnimationActive={false}
                 cursor={{ fill: "var(--muted)" }}
-                contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 6, fontSize: 12, fontFamily: "var(--font-jetbrains-mono)" }}
+                contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 6, fontSize: 12, fontFamily: "var(--font-geist-mono)" }}
               />
               <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: 11 }} />
-              <Bar dataKey="promptQuality" name="Prompt Quality" stackId="a" fill="var(--primary)" isAnimationActive={false} />
+              <Bar dataKey="promptQuality" name="Prompt Quality" stackId="a" fill="var(--chart-1)" isAnimationActive={false} />
               <Bar dataKey="promptImprovement" name="Prompt Improvement" stackId="a" fill="var(--chart-2)" isAnimationActive={false} />
-              <Bar dataKey="testCases" name="Test Cases" stackId="a" fill="var(--chart-4)" isAnimationActive={false} />
-              <Bar dataKey="debugTestCases" name="Debug Test Cases" stackId="a" fill="var(--chart-1)" isAnimationActive={false} />
+              <Bar dataKey="testCases" name="Test Cases" stackId="a" fill="var(--chart-3)" isAnimationActive={false} />
+              <Bar dataKey="debugTestCases" name="Debug Test Cases" stackId="a" fill="var(--chart-4)" isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import Editor from "@monaco-editor/react";
+import { defineVerdictThemes, monacoThemeFor } from "@/lib/design/monaco";
 import { useTheme } from "next-themes";
 import { useRef } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -28,7 +29,8 @@ export function CodeEditor({
         height="100%"
         path={`reference.${language === "python" ? "py" : "js"}`}
         language={language}
-        theme={resolvedTheme === "dark" ? "vs-dark" : "vs"}
+        theme={monacoThemeFor(resolvedTheme)}
+      beforeMount={defineVerdictThemes}
         value={value}
         onChange={(next) => onChange(next ?? "")}
         onMount={(editor, monaco) => {

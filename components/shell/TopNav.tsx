@@ -16,7 +16,7 @@ export async function TopNav() {
   return (
     <header className="grid h-12 grid-cols-[1fr_auto_1fr] items-center border-b border-border px-4">
       <Link href="/" className="flex w-fit items-center gap-2">
-        <span className="size-4 bg-indigo-600" aria-hidden="true" />
+        <span className="size-4 bg-info" aria-hidden="true" />
         <span className="text-sm font-semibold tracking-tight">Verdict</span>
       </Link>
       <NavLinks links={LINKS[persona]} />

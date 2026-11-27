@@ -66,7 +66,7 @@ export function ProblemPanel({
                 <AccordionItem
                   key={test.id}
                   value={test.id}
-                  className={cn(failsInBaseline(test.id) && "bg-amber-600/10")}
+                  className={cn(failsInBaseline(test.id) && "bg-warn/10")}
                 >
                   <AccordionTrigger className="items-center font-mono text-xs">
                     <span className="flex min-w-0 items-center gap-2">

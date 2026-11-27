@@ -136,7 +136,7 @@ export function OverrideControls({
                 onChange={(event) => setValue(event.target.value)}
                 aria-invalid={valueError !== null}
               />
-              {valueError ? <p role="alert" className="text-xs text-red-600 dark:text-red-400">{valueError}</p> : null}
+              {valueError ? <p role="alert" className="text-xs text-fail">{valueError}</p> : null}
             </div>
             <div className="flex flex-col gap-1">
               <Label htmlFor={`override-reason-${component}`}>Reason (required)</Label>
@@ -148,11 +148,11 @@ export function OverrideControls({
                 onChange={(event) => setReason(event.target.value)}
                 placeholder="What the score missed, in at least 10 characters"
               />
-              <p className={`font-mono text-xs ${reasonError ? "text-muted-foreground" : "text-emerald-600 dark:text-emerald-400"}`}>
+              <p className={`font-mono text-xs ${reasonError ? "text-muted-foreground" : "text-pass"}`}>
                 {reasonLength} / {OVERRIDE_REASON_MAX}
               </p>
             </div>
-            {error ? <p role="alert" className="text-xs text-red-600 dark:text-red-400">{error}</p> : null}
+            {error ? <p role="alert" className="text-xs text-fail">{error}</p> : null}
             <div className="flex justify-end gap-2">
               <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
                 Cancel

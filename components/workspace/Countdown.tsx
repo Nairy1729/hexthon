@@ -63,7 +63,7 @@ export function Countdown({
   const remaining = new Date(deadlineAt).getTime() - now;
   if (remaining <= 0) {
     return (
-      <span className="font-mono text-xs font-medium text-red-600 dark:text-red-400">
+      <span className="font-mono text-xs font-medium text-fail">
         Time up
       </span>
     );
@@ -73,8 +73,8 @@ export function Countdown({
     <span
       className={cn(
         "font-mono text-sm font-medium tabular-nums",
-        tone === "amber" && "text-amber-600 dark:text-amber-400",
-        tone === "red" && "text-red-600 dark:text-red-400",
+        tone === "amber" && "text-warn",
+        tone === "red" && "text-fail",
       )}
       aria-label="Time remaining"
     >

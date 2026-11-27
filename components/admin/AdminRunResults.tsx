@@ -30,7 +30,7 @@ export function AdminRunResults({ run, title }: { run: AdminRunDto; title: strin
           <AlertTriangle />
           <AlertTitle className="font-mono text-xs">{run.failure.title}</AlertTitle>
           <AlertDescription>
-            <pre className="mt-2 max-h-48 overflow-auto rounded-md border border-red-600/30 bg-red-600/10 p-2 font-mono text-xs">
+            <pre className="mt-2 max-h-48 overflow-auto rounded-md border border-fail/30 bg-fail/10 p-2 font-mono text-xs">
               {run.failure.stderr.trimEnd()}
             </pre>
           </AlertDescription>

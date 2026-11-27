@@ -7,11 +7,11 @@ alwaysApply: true
 
 Use shadcn/ui components only. Compose them; do not hand-roll primitives. No inline hex colors; use theme tokens.
 
-Palette: zinc neutrals and one accent, indigo-600. Semantic colors are for status only: emerald means pass, amber means warning, red means fail or danger.
+Design system: Ledger (docs/DESIGN.md). Warm neutrals and one accent (#1F4E79 light, #7FB2E5 dark), defined only in `app/globals.css` and mirrored in `lib/design/tokens.ts`. Use the theme tokens `pass`, `warn`, `fail`, `info`, `primary`, `muted-foreground`; they are for status only: pass means pass, warn means warning, fail means failure or danger.
 
-Forbidden: gradients, glassmorphism, glow or blur effects, emoji, decorative illustrations, stock imagery, marketing-style whitespace, rounded corners above 8px, and drop shadows heavier than `shadow-sm`.
+Forbidden (enforced by `pnpm check:design`): gradients, glassmorphism, glow or blur effects, emoji, decorative illustrations, stock imagery, marketing-style whitespace, rounded corners above 8px, and any drop shadow.
 
-Layouts are dense and information-rich, in the spirit of Linear and Vercel. Use an 8pt spacing grid, 1px borders, and at most three text sizes per screen. Use the mono font for code, tokens, timers, IDs, and scores.
+Layouts are dense and information-rich, in the spirit of Linear and Vercel. Use an 8pt spacing grid, 1px borders, and at most three text sizes per screen. Use Geist Mono (`font-mono`) for every number, timestamp, token count, test name, ID, and code.
 
 Every list has an empty state. Every async action has loading and error states. Every destructive action has a confirmation dialog. Microcopy is specific, with numbers and nouns. Never write "Oops" or "Something went wrong".
 

@@ -15,8 +15,8 @@ import { useTokenStats } from "./useTokenStats";
 
 const INDICATOR = {
   neutral: "bg-foreground/60",
-  amber: "bg-amber-500",
-  red: "bg-red-500",
+  amber: "bg-warn",
+  red: "bg-fail",
 } as const;
 
 /** The candidate-facing meter in the assistant header. `isAdmin` adds the Optimizer toggle. */
@@ -85,7 +85,7 @@ export function TokenMeter({ sessionId, isAdmin }: { sessionId: string; isAdmin:
           </div>
 
           {paceLine(stats.pace) ? (
-            <p className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400">
+            <p className="flex items-start gap-1.5 text-xs text-warn">
               <Clock className="mt-0.5 size-3.5 shrink-0" />
               <span className="font-mono">{paceLine(stats.pace)}</span>
             </p>

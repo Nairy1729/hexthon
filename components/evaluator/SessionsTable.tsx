@@ -37,15 +37,15 @@ import { cn } from "@/lib/utils";
 import { ExportButton } from "./ExportButton";
 
 const BAND_CLASS = {
-  pass: "text-emerald-600 dark:text-emerald-400",
-  warn: "text-amber-600 dark:text-amber-400",
-  fail: "text-red-600 dark:text-red-400",
+  pass: "text-pass",
+  warn: "text-warn",
+  fail: "text-fail",
 } as const;
 
 const PAGE_SIZE = 25;
 
 function Dot({ title }: { title: string }) {
-  return <span className="inline-block size-1.5 rounded-full bg-indigo-600" title={title} aria-label={title} />;
+  return <span className="inline-block size-1.5 rounded-full bg-info" title={title} aria-label={title} />;
 }
 
 function ScoreCell({ value, overridden }: { value: number | null; overridden?: boolean }) {
@@ -65,7 +65,7 @@ function IntegrityChip({ integrity }: { integrity: Record<string, number> }) {
     <Badge
       variant="outline"
       tabIndex={0}
-      className={cn("font-mono", flagged ? "border-amber-600/40 bg-amber-600/10 text-amber-700 dark:text-amber-400" : "text-muted-foreground")}
+      className={cn("font-mono", flagged ? "border-warn/40 bg-warn/10 text-warn" : "text-muted-foreground")}
     >
       {total}
     </Badge>
@@ -214,7 +214,7 @@ export function SessionsTable({ rows, filters }: { rows: DashboardRow[]; filters
               <PhasePill phase={row.original.phase} />
               {active ? (
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                  <span className="size-1.5 rounded-full bg-pass" aria-hidden="true" />
                   in progress
                 </span>
               ) : null}
@@ -273,9 +273,9 @@ export function SessionsTable({ rows, filters }: { rows: DashboardRow[]; filters
           row.original.defectFixed === null ? (
             <span className="text-muted-foreground">—</span>
           ) : row.original.defectFixed ? (
-            <span className="text-emerald-600 dark:text-emerald-400">Yes</span>
+            <span className="text-pass">Yes</span>
           ) : (
-            <span className="text-red-600 dark:text-red-400">No</span>
+            <span className="text-fail">No</span>
           ),
       },
       {

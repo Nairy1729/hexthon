@@ -45,7 +45,7 @@ export function ComponentBars({
                     {override ? (
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <Badge variant="outline" className="border-indigo-600/40 text-indigo-700 dark:text-indigo-400">
+                          <Badge variant="outline" className="border-info/40 text-info">
                             Overridden
                           </Badge>
                         </TooltipTrigger>

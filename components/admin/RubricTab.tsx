@@ -74,7 +74,7 @@ export function RubricTab(props: TabProps) {
     <form className="flex max-w-2xl flex-col gap-4" onSubmit={(event) => { event.preventDefault(); void submit(); }} noValidate>
       <p className="text-xs text-muted-foreground">
         Weights scale each component from its default maximum (40, 10, 30, 20). Scorecards store the scaled values and the raw ones.{" "}
-        <Link href="/docs/scoring#weights" className="text-indigo-600 underline underline-offset-2 dark:text-indigo-400">
+        <Link href="/docs/scoring#weights" className="text-info underline underline-offset-2">
           How weights apply
         </Link>
       </p>
@@ -87,7 +87,7 @@ export function RubricTab(props: TabProps) {
                 {item.explanation}{" "}
                 <Link
                   href={`/docs/scoring#${item.anchor}`}
-                  className="font-mono text-indigo-600 underline underline-offset-2 dark:text-indigo-400"
+                  className="font-mono text-info underline underline-offset-2"
                 >
                   {item.anchorLabel}
                 </Link>
@@ -113,7 +113,7 @@ export function RubricTab(props: TabProps) {
           role="status"
           className={cn(
             "font-mono text-sm font-medium",
-            valid ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400",
+            valid ? "text-pass" : "text-fail",
           )}
         >
           Sum {sum} / 100

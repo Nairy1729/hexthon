@@ -32,14 +32,14 @@ function VerifiedChip({ reference }: { reference: { lastVerifiedAt: string | nul
   if (!reference) return <Badge variant="secondary">No solution saved</Badge>;
   if (!reference.lastVerifiedAt) {
     return (
-      <Badge variant="outline" className="border-amber-600/40 text-amber-700 dark:text-amber-400">
+      <Badge variant="outline" className="border-warn/40 text-warn">
         Not verified
       </Badge>
     );
   }
   if (reference.lastVerifiedPassed !== true) {
     return (
-      <Badge variant="outline" className="border-red-600/40 text-red-700 dark:text-red-400">
+      <Badge variant="outline" className="border-fail/40 text-fail">
         Failed verification
       </Badge>
     );
@@ -48,7 +48,7 @@ function VerifiedChip({ reference }: { reference: { lastVerifiedAt: string | nul
   return (
     <Badge
       variant="outline"
-      className={cn(stale ? "border-amber-600/40 text-amber-700 dark:text-amber-400" : "border-emerald-600/40 text-emerald-700 dark:text-emerald-400")}
+      className={cn(stale ? "border-warn/40 text-warn" : "border-pass/40 text-pass")}
     >
       <Check />
       {stale ? "Stale, " : "Passed "}

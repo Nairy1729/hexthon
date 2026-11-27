@@ -1,6 +1,7 @@
 "use client";
 
 import { DiffEditor, type DiffOnMount } from "@monaco-editor/react";
+import { defineVerdictThemes, monacoThemeFor } from "@/lib/design/monaco";
 import { useTheme } from "next-themes";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BASE_EDITOR_OPTIONS, monoFontFamily } from "./monaco-setup";
@@ -31,7 +32,8 @@ export function DiffViewer({
     <DiffEditor
       height="100%"
       language={language}
-      theme={resolvedTheme === "dark" ? "vs-dark" : "vs"}
+      theme={monacoThemeFor(resolvedTheme)}
+      beforeMount={defineVerdictThemes}
       original={original}
       modified={modified}
       onMount={handleMount}
