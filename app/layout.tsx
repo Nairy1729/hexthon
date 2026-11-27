@@ -3,6 +3,7 @@ import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { HideOnRoutes } from "@/components/shell/HideOnRoutes";
 import { TopNav } from "@/components/shell/TopNav";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -29,7 +30,9 @@ export default function RootLayout({
         <ThemeProvider>
           <QueryProvider>
             <TooltipProvider>
-              <TopNav />
+              <HideOnRoutes exact={["/"]} prefixes={["/s/"]}>
+                <TopNav />
+              </HideOnRoutes>
               {children}
               <Toaster />
             </TooltipProvider>

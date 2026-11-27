@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NavLinks } from "@/components/shell/NavLinks";
+import { HealthPill } from "@/components/shell/HealthPill";
 import { PersonaSwitcher } from "@/components/shell/PersonaSwitcher";
 import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { getPersona, type Persona } from "@/lib/persona";
@@ -21,6 +22,7 @@ export async function TopNav() {
       </Link>
       <NavLinks links={LINKS[persona]} />
       <div className="flex items-center justify-end gap-2">
+        <HealthPill />
         <ThemeToggle />
         <PersonaSwitcher persona={persona} />
       </div>

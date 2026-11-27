@@ -1,5 +1,6 @@
 "use client";
 
+import { partForError, reportServiceFailure } from "@/lib/health/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 import type { TurnDto } from "@/lib/session/queries";
@@ -91,6 +92,12 @@ export function useGenerate({
 
         if (!response.ok) {
           const body = await readErrorBody(response);
+          if (response.status === 503) reportServiceFailure(partForError(body.error));
+          if (body.error === "rate_limited") {
+            // A second send inside 2 seconds is dropped silently; the composer keeps the text.
+            setStreaming(null);
+            return;
+          }
           if (body.error === "token_budget_exhausted") {
             fail({
               kind: "budget_exhausted",

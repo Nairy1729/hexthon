@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { executeRun } from "@/lib/execution/execute";
 import { guardActiveSession } from "@/lib/session/http";
+import { runLimiter } from "@/lib/rate-limit";
 import {
   MAX_RUN_CODE_BYTES,
   runBodySchema,
@@ -32,6 +33,9 @@ export async function POST(
 
   const guard = await guardActiveSession(sessionId);
   if (!guard.ok) return guard.response;
+  if (!runLimiter.allow(sessionId)) {
+    return errorResponse(429, "rate_limited", { retryAfterMs: 2000 });
+  }
 
   let rawText: string;
   try {

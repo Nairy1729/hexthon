@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { startGeneration } from "@/lib/ai/generate";
 import { getPersona } from "@/lib/persona";
+import { generateLimiter } from "@/lib/rate-limit";
 import { generateBodySchema, sessionIdParamSchema } from "@/lib/session/schemas";
 import { guardActiveSession } from "@/lib/session/http";
 
@@ -32,6 +33,9 @@ export async function POST(
 
   const guard = await guardActiveSession(sessionId);
   if (!guard.ok) return guard.response;
+  if (!generateLimiter.allow(sessionId)) {
+    return errorResponse(429, "rate_limited", { retryAfterMs: 2000 });
+  }
 
   let rawBody: unknown;
   try {

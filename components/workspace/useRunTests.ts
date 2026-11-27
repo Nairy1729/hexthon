@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect } from "react";
+import { partForError, reportServiceFailure } from "@/lib/health/client";
 import type { CandidateRunDto } from "@/lib/execution/sanitize";
 import type { SessionStateDto } from "@/lib/session/queries";
 import { toClosedReason, type RunError } from "@/lib/stores/workspace";
@@ -85,6 +86,12 @@ export function useRunTests(sessionId: string, enabled: boolean) {
 
       if (!response.ok) {
         const body = await readErrorBody(response);
+        if (response.status === 503) reportServiceFailure(partForError(body.error));
+        if (body.error === "rate_limited") {
+          // One run per 2 seconds: an accidental double press is dropped without a message.
+          store.getState().finishRun(null);
+          return;
+        }
         if (body.error === "run_in_progress") {
           store.getState().finishRun(null);
           return;
