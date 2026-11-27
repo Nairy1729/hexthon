@@ -30,6 +30,33 @@ export function Caret() {
   );
 }
 
+function ClarifyReply({ text }: { text: string }) {
+  const lines = text
+    .split("\n")
+    .map((line) => line.replace(/^\s*(?:[-*]|\d+[.)])\s+/, "").trim())
+    .filter(Boolean);
+  const questions = lines.filter((line) => line.endsWith("?"));
+  const other = lines.filter((line) => !line.endsWith("?"));
+  return (
+    <div className="flex flex-col gap-2 text-sm">
+      {other.map((line, index) => (
+        <p key={index} className="whitespace-pre-wrap break-words">
+          {line}
+        </p>
+      ))}
+      {questions.length > 0 ? (
+        <ul className="list-disc space-y-1 pl-5">
+          {questions.map((question, index) => (
+            <li key={index} className="break-words">
+              {question}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
 export function AssistantMessage({
   responseText,
   language,
@@ -39,6 +66,7 @@ export function AssistantMessage({
   tokens,
   onApply,
   codeHidden = false,
+  mode = null,
 }: {
   responseText: string;
   language: "python" | "javascript";
@@ -49,7 +77,21 @@ export function AssistantMessage({
   onApply: (() => void) | null;
   /** The turn predates the injected defect: its code is withheld by the server. */
   codeHidden?: boolean;
+  /** Gate mode stored on the turn; a clarify reply renders its questions as a list. */
+  mode?: "clarify" | "partial" | "full" | null;
 }) {
+  if (mode === "clarify" && !streaming) {
+    return (
+      <div className="flex flex-col gap-2">
+        <ClarifyReply text={responseText} />
+        {tokens !== null ? (
+          <p className="font-mono text-xs text-muted-foreground">
+            {tokens.toLocaleString("en-US")} tokens
+          </p>
+        ) : null}
+      </div>
+    );
+  }
   const parts = splitResponse(responseText, language);
   const hasCode = parts.code !== null && !streaming && !parts.codeInProgress;
 

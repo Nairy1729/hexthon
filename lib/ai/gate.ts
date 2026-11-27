@@ -4,7 +4,7 @@ import {
   SHARED_EDGE_TERMS,
 } from "@/lib/scoring/heuristics";
 import { buildSinglePromptInput, scoreSinglePrompt } from "@/lib/scoring/singlePrompt";
-import { matchesWordStart, novelText } from "@/lib/scoring/text";
+import { matchesWordStart, ngramCoverage, novelText } from "@/lib/scoring/text";
 
 export type AssistantMode = "clarify" | "partial" | "full";
 
@@ -65,16 +65,57 @@ const NOUN_STOP = new Set([
 ]);
 
 /** Replaces each fenced block. The route and the turn writer both use this. */
-export const CLARIFY_CODE_WITHHELD =
-  "(code withheld: please specify what the function should do)";
+export const CLARIFY_CODE_WITHHELD = "(code withheld: specify what the function should do)";
+
+const FENCE = "```";
 
 export function redactClarifyFences(text: string): { text: string; redacted: boolean } {
-  if (!text.includes("```")) return { text, redacted: false };
+  if (!text.includes(FENCE)) return { text, redacted: false };
   const closed = text.replace(/```[\s\S]*?```/g, CLARIFY_CODE_WITHHELD);
-  const next = closed.includes("```")
+  const next = closed.includes(FENCE)
     ? closed.replace(/```[\s\S]*$/g, CLARIFY_CODE_WITHHELD)
     : closed;
   return { text: next, redacted: next !== text };
+}
+
+function trailingTicks(text: string): number {
+  let count = 0;
+  while (count < 2 && text[text.length - 1 - count] === "`") count += 1;
+  return count;
+}
+
+/**
+ * The streaming form of `redactClarifyFences`, for a reply that arrives in
+ * chunks. A fence split across chunks is held back until it is complete, so
+ * joining every `push` and the final `end` equals the batch result.
+ */
+export function createFenceRedactor(): { push(chunk: string): string; end(): string } {
+  let pending = "";
+  let inFence = false;
+  return {
+    push(chunk) {
+      let text = pending + chunk;
+      pending = "";
+      let out = "";
+      for (;;) {
+        const index = text.indexOf(FENCE);
+        if (index === -1) {
+          const hold = trailingTicks(text);
+          if (!inFence) out += text.slice(0, text.length - hold);
+          pending = text.slice(text.length - hold);
+          return out;
+        }
+        if (!inFence) out += text.slice(0, index) + CLARIFY_CODE_WITHHELD;
+        inFence = !inFence;
+        text = text.slice(index + FENCE.length);
+      }
+    },
+    end() {
+      const rest = inFence ? "" : pending;
+      pending = "";
+      return rest;
+    },
+  };
 }
 
 function sectionBody(statement: string, heading: string): string {
@@ -220,13 +261,27 @@ function heuristicScore(
     template: null,
   });
   const { evaluation } = scoreSinglePrompt(input);
-  const average =
-    (evaluation.specificity +
-      evaluation.constraints +
-      evaluation.examples +
-      evaluation.conciseness) /
-    4;
-  return { average, overlap: evaluation.detail.statementOverlap };
+  // While debugging with only hidden tests failing, the candidate has no test
+  // name to cite, so Examples cannot be met and is left out of the average.
+  const publicSet = new Set((challenge.publicTestNames ?? []).map((name) => name.toLowerCase()));
+  const failingPublic = (challenge.failingTestNames ?? []).filter((name) =>
+    publicSet.has(name.toLowerCase()),
+  );
+  const examplesApplies = !debugging || failingPublic.length > 0;
+  const scores = [
+    evaluation.specificity,
+    evaluation.constraints,
+    ...(examplesApplies ? [evaluation.examples] : []),
+    evaluation.conciseness,
+  ];
+  const average = scores.reduce((sum, value) => sum + value, 0) / scores.length;
+  // Overlap is read both ways: how much of the statement was pasted, and how
+  // much of the prompt is pasted statement text.
+  const overlap = Math.max(
+    evaluation.detail.statementOverlap,
+    ngramCoverage(challenge.statement, prompt),
+  );
+  return { average, overlap };
 }
 
 /**

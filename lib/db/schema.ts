@@ -63,6 +63,7 @@ export const integrityEventTypeEnum = pgEnum("integrity_event_type", [
   "hint_accepted",
   "provider_fallback",
   "scorecard_viewed",
+  "gate_withheld",
 ]);
 
 export type RubricWeights = {

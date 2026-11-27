@@ -19,6 +19,8 @@ export type ReplayPrompt = {
   tokens: number;
   /** The code in the assistant's reply, or null when it had none. */
   code: string | null;
+  /** Gate mode stored on the turn. Null on turns stored before the gate. */
+  assistantMode: "clarify" | "partial" | "full" | null;
 };
 
 export type ReplayRun = {
@@ -106,6 +108,7 @@ export function buildReplay(input: ScoringInput): ReplayData {
       response: turn.responseText,
       tokens: billed.get(turn.id) ?? turn.promptTokens + turn.completionTokens,
       code: null,
+      assistantMode: turn.assistantMode ?? null,
     });
   }
   for (const run of input.runs) {

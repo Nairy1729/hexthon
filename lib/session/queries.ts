@@ -509,6 +509,7 @@ export async function getSessionHistory(
       promptTokens: promptTurns.promptTokens,
       completionTokens: promptTurns.completionTokens,
       createdAt: promptTurns.createdAt,
+      assistantMode: promptTurns.assistantMode,
     })
     .from(promptTurns)
     .where(eq(promptTurns.sessionId, sessionId))

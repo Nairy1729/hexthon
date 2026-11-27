@@ -2,6 +2,7 @@
 
 import { Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ModeBadge } from "@/components/kit/ModeBadge";
 import { PhasePill } from "@/components/workspace/PhasePill";
 import { ReadOnlyCode } from "@/components/workspace/LazyReadOnlyCode";
 import { Button } from "@/components/ui/button";
@@ -209,8 +210,9 @@ export function ReplayPlayer({ data }: { data: ReplayData }) {
               <ol className="flex flex-col gap-2">
                 {frame.transcript.map((turn) => (
                   <li key={turn.id} className="flex flex-col gap-1 border-l-2 border-info pl-2">
-                    <span className="font-mono text-xs text-muted-foreground">
+                    <span className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
                       #{turn.turnIndex + 1} · {formatClock(turn.tMs)} · {formatInt(turn.tokens)} tok
+                      <ModeBadge mode={turn.assistantMode} />
                     </span>
                     <p className="text-sm break-words whitespace-pre-wrap">{turn.prompt}</p>
                   </li>
