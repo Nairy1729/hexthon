@@ -3,6 +3,7 @@ import { loadMockFixture } from "@/lib/ai/fixture";
 import { extractCode } from "@/lib/ai/extract";
 import { estimateCostUsd } from "@/lib/ai/pricing";
 import { toStreamTextInput } from "@/lib/ai/prompts";
+import { sessionUsesMock } from "./fallback";
 import {
   getModel,
   ProviderConfigError,
@@ -85,9 +86,13 @@ export async function startGeneration(input: {
     persona: input.persona,
   });
 
+  // An admin may have switched this session to the mock after a provider error.
+  const env: Record<string, string | undefined> = (await sessionUsesMock(sessionId))
+    ? { ...process.env, MOCK_AI: "true" }
+    : process.env;
   let providerName: ReturnType<typeof resolveProviderName>;
   try {
-    providerName = resolveProviderName();
+    providerName = resolveProviderName(env);
   } catch (error) {
     const message =
       error instanceof ProviderConfigError
@@ -138,7 +143,7 @@ export async function startGeneration(input: {
       const debugSource = await getDebugMockSource(sessionId);
       if (debugSource) mockFixture = { ...mockFixture, debug: debugSource };
     }
-    resolved = getModel({ mockFixture });
+    resolved = getModel({ mockFixture, purpose: "generate" }, env);
   } catch (error) {
     const message =
       error instanceof ProviderConfigError

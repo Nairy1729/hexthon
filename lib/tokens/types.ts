@@ -24,7 +24,7 @@ export type Message = {
   cache?: boolean;
 };
 
-export type ProviderName = "openai" | "anthropic" | "mock";
+export type ProviderName = "openai" | "anthropic" | "google" | "mock";
 
 /** One finished PromptTurn with the facts the summary and diff need. */
 export type TurnInput = {

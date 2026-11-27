@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { getModel, ProviderConfigError, resolveProviderName } from "./providers";
+import { readFileSync } from "node:fs";
+import {
+  describeProvider,
+  getModel,
+  googleModelId,
+  modeLabel,
+  ProviderConfigError,
+  resolveProviderName,
+} from "./providers";
 
 const fixture = { language: "python" as const, cleanCode: "x", buggyCode: null };
 
@@ -57,5 +65,45 @@ describe("getModel", () => {
       { AI_PROVIDER: "anthropic", ANTHROPIC_API_KEY: "k" },
     );
     expect(anthropic.modelId).toBe("claude-3-5-haiku-latest");
+  });
+});
+
+describe("google provider", () => {
+  const google = { AI_PROVIDER: "google", GOOGLE_GENERATIVE_AI_API_KEY: "k" };
+
+  it("is selectable and needs its key (or the GEMINI_API_KEY alias)", () => {
+    expect(resolveProviderName({ AI_PROVIDER: "google" })).toBe("google");
+    expect(() => getModel({}, { AI_PROVIDER: "google" })).toThrow(/GOOGLE_GENERATIVE_AI_API_KEY/);
+    expect(getModel({}, { AI_PROVIDER: "google", GEMINI_API_KEY: "k" }).provider).toBe("google");
+  });
+
+  it("uses the flash model to generate and flash-lite to grade and summarize by default", () => {
+    expect(getModel({ purpose: "generate" }, google).modelId).toBe("gemini-2.5-flash");
+    expect(getModel({ purpose: "grade" }, google).modelId).toBe("gemini-2.5-flash-lite");
+    expect(getModel({ purpose: "summarize" }, google).modelId).toBe("gemini-2.5-flash-lite");
+  });
+
+  it("reads model ids from AI_MODEL_GENERATE, AI_MODEL_GRADE and AI_MODEL_SUMMARIZE", () => {
+    const env = { ...google, AI_MODEL_GENERATE: "g-1", AI_MODEL_GRADE: "g-2", AI_MODEL_SUMMARIZE: "g-3" };
+    expect(googleModelId("generate", env)).toBe("g-1");
+    expect(googleModelId("grade", env)).toBe("g-2");
+    expect(googleModelId("summarize", env)).toBe("g-3");
+  });
+
+  it("describes itself for health and the landing footer", () => {
+    expect(describeProvider(google)).toEqual({ provider: "google", model: "gemini-2.5-flash", mode: "live" });
+    expect(modeLabel(google)).toBe("Gemini 2.5 Flash");
+    expect(modeLabel({ MOCK_AI: "true" })).toBe("Mock AI");
+  });
+});
+
+describe(".env.example", () => {
+  it("holds no API key longer than 20 characters", () => {
+    const lines = readFileSync(".env.example", "utf8").split(/\r?\n/);
+    const keys = lines.filter((line) => /^[A-Z_]*API_KEY\s*=/.test(line));
+    expect(keys.length).toBeGreaterThanOrEqual(3);
+    for (const line of keys) {
+      expect(line.split("=").slice(1).join("=").trim().length).toBeLessThanOrEqual(20);
+    }
   });
 });

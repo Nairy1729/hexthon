@@ -87,6 +87,37 @@ describe("readCachedTokens", () => {
   });
 });
 
+describe("readCachedTokens on Gemini", () => {
+  // The shape the AI SDK returns for gemini-2.5-flash with implicit caching.
+  const googleUsage = {
+    inputTokens: 3200,
+    outputTokens: 180,
+    cachedInputTokens: 2048,
+    inputTokenDetails: { cacheReadTokens: 2048 },
+  };
+  const googleMetadata = { google: { usageMetadata: { cachedContentTokenCount: 2048 } } };
+
+  it("reads usage.cachedInputTokens first", () => {
+    expect(readCachedTokens(googleUsage, googleMetadata)).toBe(2048);
+    expect(readCachedTokens({ cachedInputTokens: 1500 }, googleMetadata)).toBe(1500);
+  });
+
+  it("falls back to inputTokenDetails.cacheReadTokens, then the Google metadata", () => {
+    expect(readCachedTokens({ inputTokenDetails: { cacheReadTokens: 900 } }, googleMetadata)).toBe(900);
+    expect(readCachedTokens({}, googleMetadata)).toBe(2048);
+    expect(readCachedTokens(undefined, googleMetadata)).toBe(2048);
+  });
+
+  it("skips a normalized 0 when the provider metadata reports a count", () => {
+    expect(readCachedTokens({ cachedInputTokens: 0 }, googleMetadata)).toBe(2048);
+  });
+
+  it("reports 0 when Gemini reports nothing, never an estimate", () => {
+    expect(readCachedTokens({ inputTokens: 3200 } as never, { google: { usageMetadata: {} } })).toBe(0);
+    expect(readCachedTokens({ cachedInputTokens: undefined }, { google: { usageMetadata: { cachedContentTokenCount: null } } })).toBe(0);
+  });
+});
+
 describe("computeTokenStats", () => {
   const now = new Date("2026-11-27T10:10:00Z");
   const rows = [

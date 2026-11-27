@@ -2,6 +2,7 @@ import { countTokens } from "../estimate";
 import type { ContextDraft, Technique, TechniqueEnv } from "../types";
 
 export const OPENAI_CACHE_MIN_TOKENS = 1024;
+export const GEMINI_CACHE_MIN_TOKENS = 2048;
 
 const UNSTABLE_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
   { label: "an ISO timestamp", pattern: /\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/ },
@@ -16,13 +17,19 @@ export function findUnstableContent(system: string): string[] {
   );
 }
 
-/** OpenAI caches a prefix automatically from 1,024 tokens. Anthropic and the mock accept a marker at any size. */
+/**
+ * OpenAI caches a prefix automatically from 1,024 tokens and Gemini 2.5 does
+ * implicit caching from 2,048 (neither takes a marker). Anthropic and the mock
+ * accept a marker at any size.
+ */
 export function cacheEligibility(
   system: string,
   provider: TechniqueEnv["provider"],
 ): { eligible: boolean; tokens: number } {
   const tokens = countTokens(system);
-  return { eligible: provider !== "openai" || tokens >= OPENAI_CACHE_MIN_TOKENS, tokens };
+  const minimum =
+    provider === "openai" ? OPENAI_CACHE_MIN_TOKENS : provider === "google" ? GEMINI_CACHE_MIN_TOKENS : 0;
+  return { eligible: tokens >= minimum, tokens };
 }
 
 /**
@@ -39,7 +46,9 @@ export function apply(draft: ContextDraft, env: TechniqueEnv): ContextDraft {
   const { eligible, tokens } = cacheEligibility(draft.system, env.provider);
   if (!eligible) {
     notes.push(
-      `cache_not_eligible: system prompt is ${tokens} tokens, below the ${OPENAI_CACHE_MIN_TOKENS}-token minimum`,
+      env.provider === "google"
+        ? `cache_not_eligible: below Gemini implicit-caching minimum (system prompt is ${tokens} tokens, minimum ${GEMINI_CACHE_MIN_TOKENS})`
+        : `cache_not_eligible: system prompt is ${tokens} tokens, below the ${OPENAI_CACHE_MIN_TOKENS}-token minimum`,
     );
     return { ...draft, notes };
   }

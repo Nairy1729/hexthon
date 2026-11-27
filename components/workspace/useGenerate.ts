@@ -14,7 +14,7 @@ export const sessionKey = (sessionId: string) => ["session", sessionId] as const
 export type GenerateError =
   | { kind: "budget_exhausted"; used: number | null; budget: number | null }
   | { kind: "closed" }
-  | { kind: "request"; message: string; prompt: string };
+  | { kind: "request"; message: string; prompt: string; provider?: boolean };
 
 export type StreamingTurn = { prompt: string; text: string };
 
@@ -109,6 +109,7 @@ export function useGenerate({
           fail({
             kind: "request",
             prompt,
+            provider: body.error === "provider_not_configured",
             message:
               body.message ??
               `The request failed with status ${response.status}. Retry.`,
@@ -140,6 +141,7 @@ export function useGenerate({
           fail({
             kind: "request",
             prompt,
+            provider: text.length === 0,
             message:
               text.length > 0
                 ? `The response stopped after ${text.length} characters and was not saved. Retry.`

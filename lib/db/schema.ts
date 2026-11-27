@@ -61,6 +61,8 @@ export const integrityEventTypeEnum = pgEnum("integrity_event_type", [
   "autosave",
   "budget_warning",
   "hint_accepted",
+  "provider_fallback",
+  "scorecard_viewed",
 ]);
 
 export type RubricWeights = {
@@ -570,6 +572,9 @@ export const scorecards = pgTable("scorecards", {
   overrides: jsonb("overrides").$type<ScoreOverride[]>().notNull().default([]),
   /** The total with overrides applied. Null when there are none. */
   totalOverridden: integer("total_overridden"),
+  /** Opaque token for the public candidate-view link /s/[token]. Cleared to revoke. */
+  shareToken: text("share_token").unique(),
+  shareExpiresAt: timestamp("share_expires_at", { withTimezone: true }),
   status: scorecardStatusEnum("status").notNull().default("pending"),
   graderMode: graderModeEnum("grader_mode"),
   computedAt: timestamp("computed_at", { withTimezone: true }),

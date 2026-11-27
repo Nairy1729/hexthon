@@ -54,6 +54,22 @@ describe("stable_prefix", () => {
     expect(applyPrefix(long, env).techniques).toEqual(["stable_prefix"]);
   });
 
+  it("is not eligible on Gemini below 2,048 system tokens, notes it, and never simulates cached tokens", () => {
+    const { draft, env } = draftAndEnv({ provider: "google" });
+    const out = applyPrefix(draft, env);
+    expect(out.cacheSystem).toBe(false);
+    expect(out.techniques).toEqual([]);
+    expect(out.notes[0]).toMatch(
+      /^cache_not_eligible: below Gemini implicit-caching minimum \(system prompt is \d+ tokens, minimum 2048\)$/,
+    );
+  });
+
+  it("is eligible on Gemini at 2,048 tokens or more", () => {
+    const { draft, env } = draftAndEnv({ provider: "google" });
+    const long = { ...draft, system: `${draft.system}\n${"filler words ".repeat(1900)}` };
+    expect(applyPrefix(long, env).techniques).toEqual(["stable_prefix"]);
+  });
+
   it("flags timestamps and counters in the system prompt", () => {
     expect(findUnstableContent("Started 2026-11-27T10:15:00Z")).toEqual(["an ISO timestamp"]);
     expect(findUnstableContent("run 3 of 8")).toEqual(["a run or turn counter"]);

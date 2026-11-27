@@ -61,20 +61,32 @@ function asCount(value: unknown): number | null {
 }
 
 /**
- * Cached prompt tokens as the provider reported them: the SDK's normalized
- * `cacheReadTokens` first, then Anthropic's `cacheReadInputTokens`, then
- * OpenAI's `cachedPromptTokens`. 0 when none is reported.
+ * Cached prompt tokens as the provider reported them, from the first source
+ * that reports a positive count: the SDK's normalized `cachedInputTokens` (or
+ * `inputTokenDetails.cacheReadTokens`), then Google's
+ * `usageMetadata.cachedContentTokenCount`, Anthropic's `cacheReadInputTokens`,
+ * and OpenAI's `cachedPromptTokens`. 0 when none is reported. Never estimated.
  */
 export function readCachedTokens(
-  usage: { inputTokenDetails?: { cacheReadTokens?: number | undefined } } | undefined,
+  usage:
+    | {
+        cachedInputTokens?: number | undefined;
+        inputTokenDetails?: { cacheReadTokens?: number | undefined } | undefined;
+      }
+    | undefined,
   providerMetadata: ProviderMetadataLike,
 ): number {
-  return (
-    asCount(usage?.inputTokenDetails?.cacheReadTokens) ??
-    asCount(providerMetadata?.anthropic?.cacheReadInputTokens) ??
-    asCount(providerMetadata?.openai?.cachedPromptTokens) ??
-    0
-  );
+  const google = providerMetadata?.google?.usageMetadata as
+    | { cachedContentTokenCount?: unknown }
+    | undefined;
+  const sources = [
+    asCount(usage?.cachedInputTokens),
+    asCount(usage?.inputTokenDetails?.cacheReadTokens),
+    asCount(google?.cachedContentTokenCount),
+    asCount(providerMetadata?.anthropic?.cacheReadInputTokens),
+    asCount(providerMetadata?.openai?.cachedPromptTokens),
+  ];
+  return sources.find((count) => count !== null && count > 0) ?? 0;
 }
 
 export type StatsLedgerRow = {

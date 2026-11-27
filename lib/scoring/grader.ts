@@ -1,7 +1,8 @@
-import { generateObject, type LanguageModel } from "ai";
+import type { LanguageModel } from "ai";
 import { z } from "zod";
 import { estimateCostUsd } from "@/lib/ai/pricing";
 import { getModel, resolveProviderName } from "@/lib/ai/providers";
+import { generateStructured } from "@/lib/ai/structured";
 import { evaluatePrompts, heuristicEvidence } from "./heuristics";
 import type { CriterionKey } from "./heuristics";
 import { roundHalfUp } from "./text";
@@ -110,26 +111,14 @@ export function buildGradingRequest(input: ScoringInput): { system: string; prom
 
 export type GenerateGrade = (args: {
   model: LanguageModel;
+  provider?: string;
   system: string;
   prompt: string;
   signal: AbortSignal;
 }) => Promise<{ object: GradeObject; inputTokens: number; outputTokens: number }>;
 
-const defaultGenerate: GenerateGrade = async ({ model, system, prompt, signal }) => {
-  const result = await generateObject({
-    model,
-    schema: gradeSchema,
-    system,
-    prompt,
-    temperature: 0,
-    abortSignal: signal,
-  });
-  return {
-    object: result.object,
-    inputTokens: result.usage.inputTokens ?? 0,
-    outputTokens: result.usage.outputTokens ?? 0,
-  };
-};
+const defaultGenerate: GenerateGrade = ({ model, provider, system, prompt, signal }) =>
+  generateStructured({ model, provider, schema: gradeSchema, system, prompt, signal });
 
 export type GradeDeps = {
   /** Resolve the provider name. Defaults to the env-based resolution. */
@@ -147,7 +136,7 @@ export type GradeDeps = {
 function llmAvailable(deps: GradeDeps): boolean {
   try {
     if ((deps.providerName ?? resolveProviderName)() === "mock") return false;
-    (deps.resolveModel ?? (() => getModel()))();
+    (deps.resolveModel ?? (() => getModel({ purpose: "grade" })))();
     return true;
   } catch {
     return false;
@@ -174,7 +163,7 @@ export async function gradePrompts(
 
   let resolved: { model: LanguageModel; provider: string; modelId: string };
   try {
-    resolved = (deps.resolveModel ?? (() => getModel()))();
+    resolved = (deps.resolveModel ?? (() => getModel({ purpose: "grade" })))();
   } catch (error) {
     return heuristicGrader(
       input,
@@ -196,6 +185,7 @@ export async function gradePrompts(
     const graded = await Promise.race([
       (deps.generate ?? defaultGenerate)({
         model: resolved.model,
+        provider: resolved.provider,
         system: request.system,
         prompt: request.prompt,
         signal: controller.signal,

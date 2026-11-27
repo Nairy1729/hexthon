@@ -1,8 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { AlertCircle, Loader2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { switchSessionToMock } from "@/app/actions/provider";
 import {
   Alert,
   AlertAction,
@@ -30,6 +31,40 @@ async function fetchTurns(sessionId: string): Promise<TurnDto[]> {
   }
   const data = (await response.json()) as { turns: TurnDto[] };
   return data.turns;
+}
+
+/** Admin only: finish this session on the offline mock and resend the failed prompt. */
+function SwitchToMockButton({
+  sessionId,
+  onSwitched,
+}: {
+  sessionId: string;
+  onSwitched: () => void;
+}) {
+  const [pending, startTransition] = useTransition();
+  const [failure, setFailure] = useState<string | null>(null);
+  return (
+    <>
+      <Button
+        type="button"
+        size="xs"
+        variant="outline"
+        disabled={pending}
+        onClick={() =>
+          startTransition(async () => {
+            setFailure(null);
+            const result = await switchSessionToMock(sessionId);
+            if (result.ok) onSwitched();
+            else setFailure(`Switch failed: ${result.error}.`);
+          })
+        }
+      >
+        {pending ? <Loader2 className="animate-spin" /> : null}
+        Switch this session to Mock AI
+      </Button>
+      {failure ? <span className="text-xs text-destructive">{failure}</span> : null}
+    </>
+  );
 }
 
 export function AssistantPanel({
@@ -227,6 +262,12 @@ export function AssistantPanel({
                   >
                     Retry
                   </Button>
+                  {isAdmin && error.provider ? (
+                    <SwitchToMockButton
+                      sessionId={sessionId}
+                      onSwitched={() => void send(error.prompt)}
+                    />
+                  ) : null}
                 </AlertAction>
               </Alert>
             ) : error.kind === "closed" ? (

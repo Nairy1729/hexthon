@@ -1,7 +1,8 @@
-import { generateObject, type LanguageModel } from "ai";
+import type { LanguageModel } from "ai";
 import { z } from "zod";
 import { estimateCostUsd } from "@/lib/ai/pricing";
 import { getModel, resolveProviderName } from "@/lib/ai/providers";
+import { generateStructured } from "@/lib/ai/structured";
 import { elideAssistantReply, renderSummary } from "../context/format";
 import { countTokens } from "../estimate";
 import type { ContextSummary, TurnInput } from "../types";
@@ -38,27 +39,22 @@ export type GeneratedSummary = {
 
 export type GenerateSummaryObject = (args: {
   model: LanguageModel;
+  provider?: string;
   system: string;
   prompt: string;
   signal: AbortSignal;
 }) => Promise<{ object: SummaryObject; inputTokens: number; outputTokens: number }>;
 
-const defaultGenerate: GenerateSummaryObject = async ({ model, system, prompt, signal }) => {
-  const result = await generateObject({
+const defaultGenerate: GenerateSummaryObject = ({ model, provider, system, prompt, signal }) =>
+  generateStructured({
     model,
+    provider,
     schema: summarySchema,
     system,
     prompt,
-    temperature: 0,
+    signal,
     maxOutputTokens: SUMMARY_MAX_OUTPUT_TOKENS,
-    abortSignal: signal,
   });
-  return {
-    object: result.object,
-    inputTokens: result.usage.inputTokens ?? 0,
-    outputTokens: result.usage.outputTokens ?? 0,
-  };
-};
 
 export type SummaryDeps = {
   providerName?: () => string;
@@ -110,7 +106,7 @@ export async function generateSummary(
 
   let resolved: { model: LanguageModel; provider: string; modelId: string };
   try {
-    resolved = (deps.resolveModel ?? (() => getModel()))();
+    resolved = (deps.resolveModel ?? (() => getModel({ purpose: "summarize" })))();
   } catch (error) {
     return extractive(error instanceof Error ? error.message : "the model is not configured");
   }
@@ -128,6 +124,7 @@ export async function generateSummary(
     const result = await Promise.race([
       (deps.generate ?? defaultGenerate)({
         model: resolved.model,
+        provider: resolved.provider,
         system: SYSTEM,
         prompt: buildSummaryRequest(turns, upToPosition),
         signal: controller.signal,

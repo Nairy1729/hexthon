@@ -18,6 +18,19 @@ export const MODEL_PRICING: Record<string, ModelPrice> = {
     cachedInputPerMillion: 0.08,
     outputPerMillion: 4,
   },
+  // Gemini API paid tier, standard (non-batch) rates in USD per 1M tokens, text input.
+  // Source: https://ai.google.dev/gemini-api/docs/pricing, as last checked 2025-07;
+  // prices change, so re-check before quoting a figure. The UI labels every cost "estimated".
+  "gemini-2.5-flash": {
+    inputPerMillion: 0.3,
+    cachedInputPerMillion: 0.075,
+    outputPerMillion: 2.5,
+  },
+  "gemini-2.5-flash-lite": {
+    inputPerMillion: 0.1,
+    cachedInputPerMillion: 0.025,
+    outputPerMillion: 0.4,
+  },
   // The mock bills at gpt-4o-mini rates so the cost shown is realistic. The
   // UI labels it "estimated".
   "verdict-mock": {
