@@ -19,8 +19,14 @@ export const MODEL_PRICING: Record<string, ModelPrice> = {
     outputPerMillion: 4,
   },
   // Gemini API paid tier, standard (non-batch) rates in USD per 1M tokens, text input.
-  // Source: https://ai.google.dev/gemini-api/docs/pricing, as last checked 2025-07;
+  // Source: https://ai.google.dev/gemini-api/docs/pricing, as last checked 2026-11-28;
   // prices change, so re-check before quoting a figure. The UI labels every cost "estimated".
+  // Output includes thinking tokens. The 2.5 entries stay so old ledger rows still price.
+  "gemini-3.5-flash-lite": {
+    inputPerMillion: 0.3,
+    cachedInputPerMillion: 0.03,
+    outputPerMillion: 2.5,
+  },
   "gemini-2.5-flash": {
     inputPerMillion: 0.3,
     cachedInputPerMillion: 0.075,

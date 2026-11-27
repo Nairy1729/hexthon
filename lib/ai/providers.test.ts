@@ -78,9 +78,9 @@ describe("google provider", () => {
   });
 
   it("uses the flash model to generate and flash-lite to grade and summarize by default", () => {
-    expect(getModel({ purpose: "generate" }, google).modelId).toBe("gemini-2.5-flash");
-    expect(getModel({ purpose: "grade" }, google).modelId).toBe("gemini-2.5-flash-lite");
-    expect(getModel({ purpose: "summarize" }, google).modelId).toBe("gemini-2.5-flash-lite");
+    expect(getModel({ purpose: "generate" }, google).modelId).toBe("gemini-3.5-flash-lite");
+    expect(getModel({ purpose: "grade" }, google).modelId).toBe("gemini-3.5-flash-lite");
+    expect(getModel({ purpose: "summarize" }, google).modelId).toBe("gemini-3.5-flash-lite");
   });
 
   it("reads model ids from AI_MODEL_GENERATE, AI_MODEL_GRADE and AI_MODEL_SUMMARIZE", () => {
@@ -91,8 +91,8 @@ describe("google provider", () => {
   });
 
   it("describes itself for health and the landing footer", () => {
-    expect(describeProvider(google)).toEqual({ provider: "google", model: "gemini-2.5-flash", mode: "live" });
-    expect(modeLabel(google)).toBe("Gemini 2.5 Flash");
+    expect(describeProvider(google)).toEqual({ provider: "google", model: "gemini-3.5-flash-lite", mode: "live" });
+    expect(modeLabel(google)).toBe("Gemini 3.5 Flash Lite");
     expect(modeLabel({ MOCK_AI: "true" })).toBe("Mock AI");
   });
 });
@@ -104,6 +104,25 @@ describe(".env.example", () => {
     expect(keys.length).toBeGreaterThanOrEqual(3);
     for (const line of keys) {
       expect(line.split("=").slice(1).join("=").trim().length).toBeLessThanOrEqual(20);
+    }
+  });
+});
+
+describe("Gemini default models", () => {
+  // Regression: gemini-2.5-flash and -flash-lite answer 404 "no longer available to new users",
+  // which `pnpm demo:check` caught on a fresh key. Defaults must be current and priced.
+  const RETIRED = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+
+  it("never defaults to a retired model, for any role", () => {
+    for (const purpose of ["generate", "grade", "summarize"] as const) {
+      expect(RETIRED).not.toContain(googleModelId(purpose, {}));
+    }
+  });
+
+  it("prices every default model, so cost is never silently 0", async () => {
+    const { MODEL_PRICING } = await import("./pricing");
+    for (const purpose of ["generate", "grade", "summarize"] as const) {
+      expect(MODEL_PRICING[googleModelId(purpose, {})]).toBeDefined();
     }
   });
 });

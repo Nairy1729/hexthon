@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Play } from "lucide-react";
+import { AlertTriangle, Loader2, Play } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
@@ -13,6 +13,8 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useExecutorProblem } from "@/lib/health/useExecutorProblem";
 import type { DebugStateDto } from "@/lib/session/debug-summary";
 import type { SessionDto } from "@/lib/session/queries";
 import { DefectBanner } from "./DefectBanner";
@@ -57,6 +59,7 @@ export function EditorPanel({
   const { resolvedTheme } = useTheme();
   const fileName = language === "python" ? "solution.py" : "solution.js";
   const totalTests = publicCount + hiddenCount;
+  const executorProblem = useExecutorProblem();
 
   const resultsRef = useRef<PanelImperativeHandle | null>(null);
   const [collapsed, setCollapsed] = useState(false);
@@ -84,19 +87,28 @@ export function EditorPanel({
             {fileName}
           </span>
         </div>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          disabled={isRunning}
-          onClick={onRun}
-        >
-          {isRunning ? <Loader2 className="animate-spin" /> : <Play />}
-          {isRunning ? `Running ${totalTests} tests` : "Run tests"}
-          {isRunning ? null : (
-            <span className="font-mono text-xs text-muted-foreground">Ctrl+Enter</span>
-          )}
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={isRunning}
+              onClick={onRun}
+            >
+              {isRunning ? <Loader2 className="animate-spin" /> : executorProblem ? <AlertTriangle className="text-warn" /> : <Play />}
+              {isRunning ? `Running ${totalTests} tests` : "Run tests"}
+              {isRunning ? null : (
+                <span className="font-mono text-xs text-muted-foreground">Ctrl+Enter</span>
+              )}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            {executorProblem
+              ? `${executorProblem}. Runs may fail until the executor is back.`
+              : `Run all ${totalTests} tests (Ctrl+Enter)`}
+          </TooltipContent>
+        </Tooltip>
       </div>
       {phase === "tests_passing" ? (
         <PhaseCard

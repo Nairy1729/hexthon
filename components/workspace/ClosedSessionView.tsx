@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,
@@ -19,7 +19,7 @@ import { formatInt } from "@/lib/session/display";
 import type { SessionSummary } from "@/lib/session/queries";
 import { formatDurationSec } from "@/lib/session/summary";
 import { AssistantMessage, CandidateMessage } from "./AssistantMessage";
-import { ReadOnlyCode } from "./ReadOnlyCode";
+import { ReadOnlyCode } from "./LazyReadOnlyCode";
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (

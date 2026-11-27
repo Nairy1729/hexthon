@@ -7,8 +7,10 @@ import { createMockModel, MOCK_MODEL_ID, MOCK_PROVIDER, type MockFixture } from 
 
 export const OPENAI_MODEL_ID = "gpt-4o-mini";
 export const ANTHROPIC_MODEL_ID = "claude-3-5-haiku-latest";
-export const GOOGLE_GENERATE_MODEL_ID = "gemini-2.5-flash";
-export const GOOGLE_LITE_MODEL_ID = "gemini-2.5-flash-lite";
+// gemini-2.5-flash and -flash-lite answer 404 "no longer available to new users" and are
+// retired on 2026-12-01; gemini-3.5-flash-lite is the verified, priced replacement for all three roles.
+export const GOOGLE_GENERATE_MODEL_ID = "gemini-3.5-flash-lite";
+export const GOOGLE_LITE_MODEL_ID = "gemini-3.5-flash-lite";
 
 const providerSchema = z.enum(["openai", "anthropic", "google", "mock"]);
 export type ProviderName = z.infer<typeof providerSchema>;
@@ -74,7 +76,7 @@ export function describeProvider(env: Env = process.env): {
   };
 }
 
-/** "Mock AI" or "Gemini 2.5 Flash", for the landing footer. */
+/** "Mock AI" or "Gemini 3.5 Flash Lite", for the landing footer. */
 export function modeLabel(env: Env = process.env): string {
   const info = describeProvider(env);
   if (info.provider === "mock") return "Mock AI";

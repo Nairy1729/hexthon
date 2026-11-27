@@ -3,7 +3,7 @@
 import { Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PhasePill } from "@/components/workspace/PhasePill";
-import { ReadOnlyCode } from "@/components/workspace/ReadOnlyCode";
+import { ReadOnlyCode } from "@/components/workspace/LazyReadOnlyCode";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";

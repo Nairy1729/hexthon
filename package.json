@@ -1,6 +1,6 @@
 {
   "name": "verdict",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "monaco:copy": "node scripts/copy-monaco.mjs",
@@ -19,6 +19,8 @@
     "verify:tokens": "node --env-file=.env --import tsx scripts/verify-tokens.ts",
     "score:prompt": "node --env-file=.env --import tsx scripts/score-prompt.ts",
     "seed:candidates": "node --env-file=.env --import tsx scripts/seed-candidates.ts",
+    "demo:reset": "node --env-file=.env --import tsx scripts/demo-reset.ts",
+    "demo:check": "node --env-file=.env --import tsx scripts/demo-check.ts",
     "shots": "node --env-file=.env --import tsx scripts/screenshots.ts",
     "db:studio": "drizzle-kit studio"
   },

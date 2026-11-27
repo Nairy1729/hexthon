@@ -16,7 +16,7 @@ import { LANGUAGES, type AdminLanguage } from "@/lib/admin/schemas";
 import { RelativeTime } from "@/components/shell/RelativeTime";
 import { cn } from "@/lib/utils";
 import { AdminRunResults } from "./AdminRunResults";
-import { CodeEditor } from "./CodeEditor";
+import { CodeEditor } from "./LazyCodeEditor";
 import type { TabProps } from "./editor-types";
 import { FieldError } from "./FieldError";
 import { INNER_TABS_LIST, INNER_TABS_TRIGGER } from "./inner-tabs";

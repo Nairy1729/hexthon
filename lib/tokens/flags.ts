@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { TECHNIQUE_KEYS, type TechniqueFlags, type TechniqueKey } from "./types";
 
 export const ALL_TECHNIQUES_ON: TechniqueFlags = {
@@ -14,13 +13,6 @@ export const ALL_TECHNIQUES_OFF: TechniqueFlags = {
   rolling_summary: false,
   diff_context: false,
 };
-
-export const techniqueFlagsSchema = z.object({
-  stable_prefix: z.boolean(),
-  code_elision: z.boolean(),
-  rolling_summary: z.boolean(),
-  diff_context: z.boolean(),
-});
 
 /** Parses `TOKEN_TECHNIQUES`, a comma list. Unset or blank means all four. Unknown names are ignored. */
 export function parseTechniqueEnv(value: string | undefined): TechniqueFlags {

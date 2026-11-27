@@ -88,7 +88,7 @@ describe("readCachedTokens", () => {
 });
 
 describe("readCachedTokens on Gemini", () => {
-  // The shape the AI SDK returns for gemini-2.5-flash with implicit caching.
+  // The shape the AI SDK returns for a Gemini model with implicit caching.
   const googleUsage = {
     inputTokens: 3200,
     outputTokens: 180,

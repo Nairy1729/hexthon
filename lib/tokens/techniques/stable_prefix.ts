@@ -18,7 +18,7 @@ export function findUnstableContent(system: string): string[] {
 }
 
 /**
- * OpenAI caches a prefix automatically from 1,024 tokens and Gemini 2.5 does
+ * OpenAI caches a prefix automatically from 1,024 tokens and Gemini does
  * implicit caching from 2,048 (neither takes a marker). Anthropic and the mock
  * accept a marker at any size.
  */

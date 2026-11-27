@@ -23,7 +23,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { startSessionSchema } from "@/lib/session/schemas";
 
 type Language = "python" | "javascript";
 
@@ -49,8 +48,10 @@ export function StartChallengeDialog({
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const submit = (event: React.FormEvent) => {
+  const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    // Loaded on first submit: keeps zod out of the first-load bundle of /candidate.
+    const { startSessionSchema } = await import("@/lib/session/schemas");
     const input = {
       challengeId,
       candidateName: name,

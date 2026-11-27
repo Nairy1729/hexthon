@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
 import { AlertTriangle, ArrowLeft, Eye, EyeOff, Info, Loader2, Save, Upload } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -19,17 +20,22 @@ import {
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { SaveSuccess } from "@/lib/admin/mutations";
 import type { AdminChallengeDetail } from "@/lib/admin/queries";
 import type { ChecklistItem, ChecklistResult, EditorTab } from "@/lib/admin/publishChecklist";
-import { BugCatalogTab } from "./BugCatalogTab";
 import { ChecklistPopover } from "./ChecklistPopover";
-import { DetailsTab } from "./DetailsTab";
 import { EDITOR_TABS, isEditorTab, type EditorShared, type SaveHandler } from "./editor-types";
-import { ReferenceTab } from "./ReferenceTab";
-import { RubricTab } from "./RubricTab";
-import { TestsTab } from "./TestsTab";
+
+// Every tab stays mounted (Ctrl+S saves them all), but each loads as its own chunk: zod and
+// react-hook-form alone are about 130 kB, so the editor shell paints first.
+const tabLoading = () => <Skeleton className="h-64 w-full" />;
+const DetailsTab = dynamic(() => import("./DetailsTab").then((module) => module.DetailsTab), { loading: tabLoading });
+const TestsTab = dynamic(() => import("./TestsTab").then((module) => module.TestsTab), { loading: tabLoading });
+const ReferenceTab = dynamic(() => import("./ReferenceTab").then((module) => module.ReferenceTab), { loading: tabLoading });
+const BugCatalogTab = dynamic(() => import("./BugCatalogTab").then((module) => module.BugCatalogTab), { loading: tabLoading });
+const RubricTab = dynamic(() => import("./RubricTab").then((module) => module.RubricTab), { loading: tabLoading });
 
 /** Tabs that remount after a save, to pick up server-assigned ids. */
 const REMOUNT_ON_SAVE: Record<EditorTab, EditorTab[]> = {

@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Markdown } from "@/components/workspace/Markdown";
+import dynamic from "next/dynamic";
 import {
   DIFFICULTIES,
   LANGUAGES,
@@ -28,6 +28,11 @@ import {
 import type { TabProps } from "./editor-types";
 import { FieldError } from "./FieldError";
 import { useTabForm } from "./useTabForm";
+
+// Loaded when the preview first renders: react-markdown is about 160 kB of the editor's first load.
+const Markdown = dynamic(() => import("@/components/workspace/Markdown").then((module) => module.Markdown), {
+  loading: () => <p className="text-xs text-muted-foreground">Rendering preview</p>,
+});
 
 const STARTER = `Describe the problem in one or two paragraphs. Say what the function receives and what it returns.
 
