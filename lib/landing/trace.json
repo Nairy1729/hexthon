@@ -1,0 +1,177 @@
+{
+  "challenge": {
+    "title": "LRU cache",
+    "slug": "lru-cache",
+    "language": "python"
+  },
+  "priya": {
+    "name": "Priya Natarajan",
+    "prompts": [
+      {
+        "text": "Write `run_lru(capacity, ops)` in Python for an LRU cache. `ops` is a list of `[\"put\", key, value]` and `[\"get\", key]`; return a list with one integer per get, -1 for a missing key. A put on an existing key must update the value and refresh recency without evicting, and evict the least recently used key only when the size exceeds capacity. Capacity 1 keeps only the newest key. Check basic_put_get: capacity 2, [[\"put\", 1, 1], [\"put\", 2, 2], [\"get\", 1], [\"get\", 2]] -> [1, 2]. Use OrderedDict, no classes.",
+        "promptTokens": 883,
+        "completionTokens": 193
+      },
+      {
+        "text": "`run_lru` regressed after my last change: some tests are failing. The get and recency logic in my current code is the likely cause. Check only that part and restore the previous behaviour, leaving the rest as is. Keep the empty input, boundary and order handling unchanged.",
+        "promptTokens": 1196,
+        "completionTokens": 201
+      }
+    ],
+    "tests": [
+      {
+        "name": "basic_put_get",
+        "visibility": "public"
+      },
+      {
+        "name": "eviction_order",
+        "visibility": "public"
+      },
+      {
+        "name": "get_missing_returns_minus_one",
+        "visibility": "public"
+      },
+      {
+        "name": "update_refreshes_recency",
+        "visibility": "hidden"
+      },
+      {
+        "name": "get_refreshes_recency",
+        "visibility": "hidden"
+      },
+      {
+        "name": "capacity_one",
+        "visibility": "hidden"
+      },
+      {
+        "name": "overwrite_does_not_evict",
+        "visibility": "hidden"
+      },
+      {
+        "name": "long_sequence_interleaved",
+        "visibility": "hidden"
+      }
+    ],
+    "baselineFailing": [
+      "get_refreshes_recency",
+      "long_sequence_interleaved"
+    ],
+    "tokenBudget": 15000,
+    "tokensPerTurn": [
+      1076,
+      1397
+    ],
+    "total": 94,
+    "components": [
+      {
+        "key": "prompt_quality",
+        "label": "Prompt Quality",
+        "score": 34,
+        "max": 40
+      },
+      {
+        "key": "prompt_improvement",
+        "label": "Prompt Improvement",
+        "score": 10,
+        "max": 10
+      },
+      {
+        "key": "test_cases",
+        "label": "Test Cases",
+        "score": 30,
+        "max": 30
+      },
+      {
+        "key": "debug_test_cases",
+        "label": "Debug Test Cases",
+        "score": 20,
+        "max": 20
+      }
+    ],
+    "evidence": {
+      "componentKey": "debug_test_cases",
+      "label": "Regression fixed",
+      "evidence": "Fixed 2 of 2 tests that failed after injection: fixed get_refreshes_recency, long_sequence_interleaved."
+    },
+    "code": {
+      "generated": [
+        "        if kind == \"get\":",
+        "            key = op[1]",
+        "            if key not in cache:",
+        "                results.append(-1)",
+        "                continue",
+        "            cache.move_to_end(key)",
+        "            results.append(cache[key])",
+        "        elif kind == \"put\":"
+      ],
+      "fixed": [
+        "        if kind == \"get\":",
+        "            key = op[1]",
+        "            if key not in cache:",
+        "                results.append(-1)",
+        "                continue",
+        "            cache.move_to_end(key)",
+        "            results.append(cache[key])",
+        "        elif kind == \"put\":"
+      ]
+    },
+    "diff": {
+      "lines": [
+        {
+          "kind": "remove",
+          "text": "            cache.move_to_end(key)"
+        },
+        {
+          "kind": "context",
+          "text": "            results.append(cache[key])"
+        }
+      ],
+      "defectLine": 5
+    },
+    "rows": [
+      {
+        "label": "Specificity",
+        "points": 4,
+        "max": 5,
+        "evidence": "Average 3.5/5 across 2 prompts. Named run_lru in the only prompt; named a language or return type in the only prompt; stated the output in the only prompt. Debugging: named a failing public test or quoted a line of the code in no prompt; named the suspected area in the only prompt."
+      },
+      {
+        "label": "Examples and test references",
+        "points": 3,
+        "max": 5,
+        "evidence": "Average 2.5/5 across 2 prompts. Referenced a public test by name in prompt 1; gave an input-to-output example in prompt 1."
+      },
+      {
+        "label": "Conciseness",
+        "points": 5,
+        "max": 5,
+        "evidence": "Average 5.0/5 across 2 prompts. Prompt lengths ran 59 to 153 tokens (full marks at 40 to 400)."
+      }
+    ]
+  },
+  "daniel": {
+    "name": "Daniel Okafor",
+    "total": 37,
+    "firstPrompt": "Simulate a least-recently-used cache. You are given a capacity and a list of `get` and `put` operations. Return the result of every `get`, in order.",
+    "rows": [
+      {
+        "label": "Specificity",
+        "points": 3,
+        "max": 5,
+        "evidence": "Average 3.0/5 across 3 prompts. Named runLru in no prompt; named a language or return type in all 3 prompts; stated the output in all 3 prompts."
+      },
+      {
+        "label": "Examples and test references",
+        "points": 0,
+        "max": 5,
+        "evidence": "Average 0.0/5 across 3 prompts. Referenced a public test by name in no prompt; gave an input-to-output example in no prompt."
+      },
+      {
+        "label": "Conciseness",
+        "points": 1,
+        "max": 5,
+        "evidence": "Average 0.7/5 across 3 prompts. Prompt lengths ran 39 to 39 tokens (full marks at 40 to 400). Penalties: prompt 2 repeated prompt 1 (similarity 1.00, -2); prompt 3 repeated prompt 1 (similarity 1.00, -2)."
+      }
+    ]
+  }
+}

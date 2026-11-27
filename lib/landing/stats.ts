@@ -1,6 +1,7 @@
-import { count, countDistinct, desc, eq } from "drizzle-orm";
+import { count, countDistinct, desc, eq, inArray } from "drizzle-orm";
+import { z } from "zod";
 import { db } from "@/lib/db";
-import { bugTemplates, challenges, scorecards, testCases } from "@/lib/db/schema";
+import { bugTemplates, challenges, scorecards, sessions, testCases } from "@/lib/db/schema";
 import { TECHNIQUE_KEYS } from "@/lib/tokens/types";
 
 export type LandingStats = {
@@ -12,6 +13,24 @@ export type LandingStats = {
   contextTechniques: number;
   scoredCriteria: number;
 };
+
+/** The four numbers `GET /api/stats` answers with, and the hero stats line shows. */
+export const publicStatsSchema = z.object({
+  publishedChallenges: z.number().int().min(0),
+  scoredSessions: z.number().int().min(0),
+  defectTemplates: z.number().int().min(0),
+  scoredCriteria: z.number().int().min(0),
+});
+export type PublicStats = z.infer<typeof publicStatsSchema>;
+
+export function toPublicStats(stats: LandingStats): PublicStats {
+  return publicStatsSchema.parse({
+    publishedChallenges: stats.publishedChallenges,
+    scoredSessions: stats.scoredSessions,
+    defectTemplates: stats.defectTemplateKeys,
+    scoredCriteria: stats.scoredCriteria,
+  });
+}
 
 /**
  * The live numbers on the landing page, read from the seeded database. Null
@@ -39,6 +58,24 @@ export async function getLandingStats(): Promise<LandingStats | null> {
       contextTechniques: TECHNIQUE_KEYS.length,
       scoredCriteria: latest?.breakdown?.components.reduce((sum, component) => sum + component.criteria.length, 0) ?? 0,
     };
+  } catch {
+    return null;
+  }
+}
+
+export const DEMO_PRIYA_EMAIL = "priya.natarajan@synthetic.verdict";
+export const DEMO_DANIEL_EMAIL = "daniel.okafor@synthetic.verdict";
+
+/** The session ids behind the "Same challenge, different prompts" comparison link, or null when either is missing. */
+export async function getDemoCompareIds(): Promise<{ priya: string; daniel: string } | null> {
+  try {
+    const rows = await db
+      .select({ id: sessions.id, email: sessions.candidateEmail })
+      .from(sessions)
+      .where(inArray(sessions.candidateEmail, [DEMO_PRIYA_EMAIL, DEMO_DANIEL_EMAIL]));
+    const priya = rows.find((row) => row.email === DEMO_PRIYA_EMAIL)?.id;
+    const daniel = rows.find((row) => row.email === DEMO_DANIEL_EMAIL)?.id;
+    return priya && daniel ? { priya, daniel } : null;
   } catch {
     return null;
   }

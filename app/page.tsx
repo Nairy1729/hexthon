@@ -1,9 +1,18 @@
-﻿import { HealthPill } from "@/components/shell/HealthPill";
+﻿import { setPersona } from "@/app/actions/persona";
+import { Ambient } from "@/components/landing/Ambient";
+import { CompareSection } from "@/components/landing/CompareSection";
+import { HowItWorks } from "@/components/landing/HowItWorks";
+import { SessionTrace } from "@/components/landing/SessionTrace";
+import { StatsLine } from "@/components/landing/StatsLine";
+import { Logo } from "@/components/brand/Logo";
+import { HealthPill } from "@/components/shell/HealthPill";
 import { ThemeToggle } from "@/components/shell/ThemeToggle";
-import { PersonaCard } from "@/components/landing/PersonaCard";
-import { describeExecutor } from "@/lib/execution";
+import { Button } from "@/components/ui/button";
 import { modeLabel } from "@/lib/ai/providers";
-import { getLandingStats } from "@/lib/landing/stats";
+import { describeExecutor } from "@/lib/execution";
+import { getDemoCompareIds, getLandingStats, toPublicStats } from "@/lib/landing/stats";
+import { loadTrace } from "@/lib/landing/trace";
+import pkg from "../package.json";
 
 export const dynamic = "force-dynamic";
 
@@ -16,77 +25,62 @@ function safeModeLabel(): string {
 }
 
 export default async function LandingPage() {
-  const stats = await getLandingStats();
-  const num = (value: number | undefined) => (value === undefined ? "-" : String(value));
+  const [stats, ids] = await Promise.all([getLandingStats(), getDemoCompareIds()]);
+  const trace = loadTrace();
   const executor = describeExecutor().kind === "piston" ? "Piston executor" : "Local executor";
 
-  const steps = [
-    { n: "01", title: "Prompt the assistant", figure: `${num(stats?.testsPerChallenge)} tests per challenge` },
-    { n: "02", title: "Run public and hidden tests", figure: `${num(stats?.publishedChallenges)} published challenges` },
-    { n: "03", title: "Fix an injected defect", figure: `${num(stats?.defectTemplateKeys)} defect templates` },
-    { n: "04", title: "Receive an evidence-backed scorecard", figure: `${num(stats?.scoredCriteria)} scored criteria` },
-  ];
-
   return (
-    <main className="mx-auto flex h-dvh max-w-5xl flex-col px-6">
-      <header className="flex h-12 shrink-0 items-center justify-between">
-        <span className="text-sm font-semibold tracking-tight">Verdict</span>
-        <ThemeToggle />
-      </header>
+    <main className="relative isolate">
+      <Ambient />
+      <div className="mx-auto w-full max-w-[1280px] px-6">
+        <header className="flex h-12 items-center justify-between">
+          <Logo />
+          <ThemeToggle />
+        </header>
 
-      <section className="flex flex-1 flex-col justify-center gap-8">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-semibold tracking-tight">Verdict</h1>
-          <p className="max-w-2xl text-base text-muted-foreground">
-            Coding assessment that scores how candidates prompt, iterate, and debug with AI — not just whether the
-            tests pass.
-          </p>
-        </div>
+        <section className="grid min-h-[calc(100dvh-3rem)] items-center gap-12 py-8 min-[1100px]:grid-cols-[5fr_7fr]">
+          <div className="flex min-w-0 flex-col gap-6">
+            <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">AI-assisted coding assessment</p>
+            <h1 className="text-[40px] leading-[1.05] font-semibold tracking-tight min-[1100px]:text-[56px]">
+              Score how candidates think with AI, not just whether tests pass.
+            </h1>
+            <p className="max-w-[44ch] text-lg text-muted-foreground">
+              Candidates prompt an assistant, then debug a defect it never warned them about; every point on the scorecard cites its evidence.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <form action={setPersona.bind(null, "candidate")}>
+                <Button type="submit" size="lg">
+                  Start a challenge
+                </Button>
+              </form>
+              <form action={setPersona.bind(null, "evaluator")}>
+                <Button type="submit" size="lg" variant="outline">
+                  Open evaluator demo
+                </Button>
+              </form>
+            </div>
+            <StatsLine stats={stats ? toPublicStats(stats) : null} />
+          </div>
 
-        <div className="grid grid-cols-3 gap-4">
-          <PersonaCard
-            persona="candidate"
-            title="Candidate"
-            description="Solve a timed challenge with an AI assistant, then fix a defect it did not warn you about."
-            stat={num(stats?.publishedChallenges)}
-            statLabel="published challenges"
-            action="Take a timed challenge"
-          />
-          <PersonaCard
-            persona="evaluator"
-            title="Evaluator"
-            description="Review scorecards with evidence, compare candidates side by side, and export to Excel."
-            stat={num(stats?.scoredSessions)}
-            statLabel="scored sessions"
-            action="Review scorecards"
-          />
-          <PersonaCard
-            persona="admin"
-            title="Admin"
-            description="Write the statement, tests and reference solution, then preview the defects candidates will face."
-            stat={num(stats?.bugTemplates)}
-            statLabel="bug templates"
-            action="Author challenges"
-          />
-        </div>
+          <div className="flex min-w-0 justify-center min-[1100px]:justify-end">
+            <SessionTrace challenge={trace.challenge} session={trace.priya} />
+          </div>
+        </section>
 
-        <ol className="grid grid-cols-4 gap-4 border-t border-border pt-6">
-          {steps.map((step) => (
-            <li key={step.n} className="flex flex-col gap-1">
-              <span className="font-mono text-sm text-muted-foreground">{step.n}</span>
-              <span className="text-sm font-medium">{step.title}</span>
-              <span className="font-mono text-xs text-muted-foreground">{step.figure}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <HowItWorks stats={stats} />
+        <CompareSection trace={trace} ids={ids} />
 
-      <footer className="flex h-12 shrink-0 items-center justify-between border-t border-border">
-        <HealthPill />
-        <span className="font-mono text-xs text-muted-foreground">
-          {safeModeLabel()} · {executor}
-        </span>
-      </footer>
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-4">
+          <Logo />
+          <span className="font-mono text-xs text-muted-foreground">
+            {safeModeLabel()} · {executor}
+          </span>
+          <span className="flex items-center gap-3">
+            <HealthPill />
+            <span className="font-mono text-xs text-muted-foreground">v{pkg.version}</span>
+          </span>
+        </footer>
+      </div>
     </main>
   );
 }

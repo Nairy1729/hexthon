@@ -21,6 +21,7 @@
     "seed:candidates": "node --env-file=.env --import tsx scripts/seed-candidates.ts",
     "demo:reset": "node --env-file=.env --import tsx scripts/demo-reset.ts",
     "demo:check": "node --env-file=.env --import tsx scripts/demo-check.ts",
+    "landing:trace": "node --env-file=.env --import tsx scripts/landing-trace.ts",
     "shots": "node --env-file=.env --import tsx scripts/screenshots.ts",
     "db:studio": "drizzle-kit studio"
   },
@@ -83,3 +84,4 @@
     "vitest": "^5.1.2"
   }
 }
+
