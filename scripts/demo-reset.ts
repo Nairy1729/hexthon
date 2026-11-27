@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { asc } from "drizzle-orm";
 import { db, sqlClient } from "../lib/db";
 import { sessions } from "../lib/db/schema";
@@ -41,6 +42,11 @@ async function main() {
 
   step("seed challenges", "lib/db/seed.ts");
   step("seed synthetic candidates", "scripts/seed-candidates.ts");
+  if (existsSync("scripts/landing-trace.ts")) {
+    step("landing trace", "scripts/landing-trace.ts");
+  } else {
+    console.log("\n> landing trace skipped: scripts/landing-trace.ts does not exist yet; run pnpm landing:trace once it does");
+  }
 
   const rows = await db
     .select({ id: sessions.id, name: sessions.candidateName, phase: sessions.phase })

@@ -1,11 +1,12 @@
+import { existsSync, readFileSync } from "node:fs";
 import { generateText } from "ai";
-import { eq } from "drizzle-orm";
+import { and, eq, ilike } from "drizzle-orm";
 import { buildMockResponseText } from "../lib/ai/mock";
 import { extractCode } from "../lib/ai/extract";
 import { loadMockFixture } from "../lib/ai/fixture";
 import { getModel, googleApiKey, resolveProviderName } from "../lib/ai/providers";
 import { db, sqlClient } from "../lib/db";
-import { challenges, sessions, testCases, type JsonValue } from "../lib/db/schema";
+import { challenges, scorecards, sessions, testCases, type JsonValue } from "../lib/db/schema";
 import { validateEnv } from "../lib/env";
 import { getExecutor } from "../lib/execution";
 import { runTests } from "../lib/execution/runner";
@@ -38,6 +39,19 @@ async function check(name: string, body: () => Promise<{ status?: Status; detail
 
 function args(input: JsonValue): JsonValue[] {
   return typeof input === "object" && input !== null && !Array.isArray(input) && Array.isArray(input.args) ? input.args : [];
+}
+
+/** Finds `total` on the first object that mentions Priya; tolerant of the trace's exact shape. */
+function findPriyaTotal(node: unknown): number | null {
+  if (typeof node !== "object" || node === null) return null;
+  const record = node as Record<string, unknown>;
+  const mentionsPriya = Object.values(record).some((value) => typeof value === "string" && value.toLowerCase().startsWith("priya"));
+  if (mentionsPriya && typeof record.total === "number") return record.total;
+  for (const value of Object.values(record)) {
+    const found = findPriyaTotal(value);
+    if (found !== null) return found;
+  }
+  return null;
 }
 
 async function lruWithTests() {
@@ -133,6 +147,27 @@ async function main() {
     const found = await db.select({ id: sessions.id }).from(sessions).where(eq(sessions.isSynthetic, true));
     if (found.length !== EXPECTED_SYNTHETIC) throw new Error(`found ${found.length}; run pnpm demo:reset`);
     return { detail: `${found.length} synthetic sessions` };
+  });
+
+  await check("Landing trace fresh", async () => {
+    const file = "lib/landing/trace.json";
+    if (!existsSync(file)) throw new Error(`${file} missing; run pnpm landing:trace`);
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(readFileSync(file, "utf8"));
+    } catch {
+      throw new Error(`${file} is not valid JSON; run pnpm landing:trace`);
+    }
+    const traceTotal = findPriyaTotal(parsed);
+    if (traceTotal === null) throw new Error("trace has no Priya total; run pnpm landing:trace");
+    const [row] = await db
+      .select({ total: scorecards.total })
+      .from(scorecards)
+      .innerJoin(sessions, eq(sessions.id, scorecards.sessionId))
+      .where(and(eq(sessions.isSynthetic, true), ilike(sessions.candidateName, "priya%")));
+    if (!row) throw new Error("no Priya scorecard in the database; run pnpm demo:reset");
+    if (row.total !== traceTotal) throw new Error(`trace Priya total ${traceTotal} but database ${row.total}; run pnpm landing:trace`);
+    return { detail: `Priya total ${row.total} matches the trace` };
   });
 
   const width = Math.max(...rows.map((row) => row.check.length));
