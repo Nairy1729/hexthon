@@ -136,6 +136,7 @@ export function toScoringInput(raw: RawScoringRows): ScoringInput {
         phase: turn.phase,
         prompt: turn.prompt,
         responseText: turn.responseText,
+        assistantMode: turn.assistantMode ?? null,
         promptTokens: turn.promptTokens,
         completionTokens: turn.completionTokens,
         createdAt: turn.createdAt,

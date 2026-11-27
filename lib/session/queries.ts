@@ -248,6 +248,8 @@ export type TurnDto = {
   promptTokens: number;
   completionTokens: number;
   createdAt: string;
+  /** Gate mode for the reply. Null on turns stored before the gate. */
+  assistantMode: "clarify" | "partial" | "full" | null;
   /** True when the code is withheld because the turn predates the injected defect. */
   locked: boolean;
   lockReason: LockReason | null;
@@ -268,6 +270,7 @@ export async function listTurns(sessionId: string): Promise<TurnDto[]> {
       promptTokens: promptTurns.promptTokens,
       completionTokens: promptTurns.completionTokens,
       createdAt: promptTurns.createdAt,
+      assistantMode: promptTurns.assistantMode,
     })
     .from(promptTurns)
     .where(eq(promptTurns.sessionId, sessionId))

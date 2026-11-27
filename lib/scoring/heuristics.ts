@@ -108,6 +108,8 @@ export type PromptEvaluation = {
     quotedCode: boolean;
     namedArea: boolean;
   };
+  /** How the assistant answered this prompt, when the turn recorded it. */
+  assistantMode: "clarify" | "partial" | "full" | null;
 };
 
 export type PromptEvaluationSet = {
@@ -277,6 +279,7 @@ export function evaluatePrompts(input: ScoringInput): PromptEvaluationSet {
         quotedCode,
         namedArea,
       },
+      assistantMode: turn.assistantMode ?? null,
     });
   });
 
@@ -334,10 +337,15 @@ export function heuristicEvidence(
     indicesWhere((prompt) => prompt.detail.namedArea),
     debuggingPrompts.length,
   )}.`;
+  const clarifyCount = prompts.filter((prompt) => prompt.assistantMode === "clarify").length;
+  const clarifyNote =
+    clarifyCount > 0
+      ? ` ${clarifyCount} of ${total} prompts answered with clarifying questions.`
+      : "";
   const specificity = `${lead("specificity")} ${[
     ...(generation.length > 0 || debuggingPrompts.length === 0 ? [generationNote] : []),
     ...(debuggingPrompts.length > 0 ? [debuggingNote] : []),
-  ].join(" ")}`;
+  ].join(" ")}${clarifyNote}`;
 
   const allTerms = [...new Set(prompts.flatMap((prompt) => prompt.detail.edgeTerms))];
   const best = prompts.reduce<PromptEvaluation | null>(

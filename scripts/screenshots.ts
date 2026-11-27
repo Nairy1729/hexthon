@@ -19,7 +19,8 @@ import { createDebuggingSession, listSyntheticSessionIds } from "../lib/syntheti
  * Session routes use the first synthetic candidate (Priya) unless --session is
  * given. Flags: --a11y runs axe-core on every page at 1366x768, light and dark, and
  * fails on any serious or critical violation; --readme copies the six README
- * screenshots to docs/screenshots. The workspace shots need a session in the debugging phase, and the
+ * screenshots to docs/screenshots. Every page at 1366 (and the compare page at
+ * 1100) fails if it scrolls horizontally. The workspace shots need a session in the debugging phase, and the
  * five synthetic sessions are all closed, so a temporary synthetic session is
  * driven there through the real engine and deleted again before the closed
  * views are shot. Pass --session to skip that and shoot your own session.
@@ -47,6 +48,8 @@ type Shot = {
   ready?: string;
   /** The HTTP status that is correct for this page; 404 for the not-found page. */
   status?: number;
+  /** A narrower width that must not scroll horizontally either, checked on the 1366 pass. */
+  narrowWidth?: number;
 };
 
 type Ids = { session: string; second: string; challenge: string; token: string };
@@ -84,6 +87,16 @@ async function openSavings(page: Page) {
   await page.getByRole("button", { name: "Details", exact: true }).first().click();
   await page.getByText("Token savings").first().waitFor({ timeout: 10_000 });
   await page.waitForTimeout(300);
+}
+
+/** The replay opens at 00:00 with no code; step to the first debug prompt so the editor and transcript are filled. */
+async function advanceReplay(page: Page) {
+  for (let click = 0; click < 5; click += 1) {
+    await page.getByRole("button", { name: "Next event" }).click();
+    await page.waitForTimeout(150);
+  }
+  await page.waitForSelector(".monaco-editor", { timeout: 15_000 });
+  await page.waitForTimeout(600);
 }
 
 const WORKSPACE_SHOTS: Shot[] = [
@@ -129,11 +142,13 @@ const OTHER_SHOTS: Shot[] = [
     name: "evaluator-compare",
     persona: "evaluator",
     url: (ids) => `/evaluator/compare?ids=${ids.session},${ids.second}`,
+    narrowWidth: 1100,
   },
   {
     name: "evaluator-replay",
     persona: "evaluator",
     url: (ids) => `/evaluator/sessions/${ids.session}/replay`,
+    prepare: advanceReplay,
   },
   { name: "share", persona: "candidate", url: (ids) => `/s/${ids.token}` },
   { name: "not-found", persona: "candidate", url: () => "/no-such-route", status: 404 },
@@ -220,6 +235,14 @@ async function shoot(
     if (size.width === 1366) {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       if (overflow > 0) errors.push(`layout: page scrolls horizontally by ${overflow}px at 1366x768`);
+      if (shot.narrowWidth) {
+        await page.setViewportSize({ width: shot.narrowWidth, height: size.height });
+        await page.waitForTimeout(300);
+        const narrow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        if (narrow > 0) errors.push(`layout: page scrolls horizontally by ${narrow}px at ${shot.narrowWidth}x${size.height}`);
+        await page.setViewportSize({ width: size.width, height: size.height });
+        await page.waitForTimeout(300);
+      }
     }
     if (A11Y) {
       const result = await new AxeBuilder({ page }).analyze();

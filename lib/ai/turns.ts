@@ -34,6 +34,7 @@ export type PersistTurnInput = {
   hintsShown: HintShown[];
   /** The code the request carried, stored as the base for the next diff. Null when none was sent. */
   codeSent: string | null;
+  assistantMode?: "clarify" | "partial" | "full" | null;
 };
 
 /**
@@ -60,6 +61,7 @@ export async function persistTurn(
         phase: input.phase,
         prompt: input.prompt,
         responseText: input.responseText,
+        assistantMode: input.assistantMode ?? null,
         codeSnapshot: input.codeSnapshot,
         contextStrategy: input.contextStrategy,
         promptTokens: input.promptTokens,

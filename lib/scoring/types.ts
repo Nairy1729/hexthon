@@ -100,6 +100,8 @@ export type ScoringTurn = {
   phase: Phase;
   prompt: string;
   responseText: string;
+  /** How the assistant answered. Null on turns stored before the gate. */
+  assistantMode?: "clarify" | "partial" | "full" | null;
   promptTokens: number;
   completionTokens: number;
   createdAt: Date;

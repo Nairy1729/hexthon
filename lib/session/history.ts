@@ -26,6 +26,8 @@ export type PromptHistoryEntry = Base & Lockable & {
   tokens: number;
   /** The code the assistant returned, or null when it returned none. */
   code: string | null;
+  /** Gate mode recorded on the turn. Null for rows from before the gate. */
+  assistantMode: "clarify" | "partial" | "full" | null;
 };
 
 export type RunHistoryEntry = Base & Lockable & {
@@ -96,6 +98,7 @@ export type HistorySource = {
     promptTokens: number;
     completionTokens: number;
     createdAt: Date;
+    assistantMode?: "clarify" | "partial" | "full" | null;
   }>;
   /** Oldest first, so `runNumber` can be assigned. */
   runs: Array<{
@@ -144,6 +147,7 @@ export function buildHistory(source: HistorySource): HistoryEntry[] {
       turnIndex: turn.turnIndex,
       preview: promptPreview(turn.prompt),
       tokens: turn.promptTokens + turn.completionTokens,
+      assistantMode: turn.assistantMode ?? null,
       ...lockOf(turn.createdAt, turn.codeSnapshot),
     });
   }

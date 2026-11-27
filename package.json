@@ -23,6 +23,7 @@
     "demo:check": "node --env-file=.env --import tsx scripts/demo-check.ts",
     "landing:trace": "node --env-file=.env --import tsx scripts/landing-trace.ts",
     "shots": "node --env-file=.env --import tsx scripts/screenshots.ts",
+    "e2e:smoke": "node --env-file=.env --import tsx scripts/e2e-smoke.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {

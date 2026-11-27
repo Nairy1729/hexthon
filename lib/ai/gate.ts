@@ -1,0 +1,286 @@
+import { DEFAULT_WEIGHTS } from "@/lib/scoring/weights";
+import {
+  deriveChallengeTerms,
+  SHARED_EDGE_TERMS,
+} from "@/lib/scoring/heuristics";
+import { buildSinglePromptInput, scoreSinglePrompt } from "@/lib/scoring/singlePrompt";
+import { matchesWordStart, novelText } from "@/lib/scoring/text";
+
+export type AssistantMode = "clarify" | "partial" | "full";
+
+/** Everything the gate may read. Nouns are derived from the statement when omitted. */
+export type GateChallenge = {
+  title: string;
+  statement: string;
+  functionNames: string[];
+  parameterNames?: string[];
+  outputKeys?: string[];
+  nouns?: string[];
+  /** Public test names, so a named test counts in the examples heuristic. */
+  publicTestNames?: string[];
+  /**
+   * Failing test names known on the server. Entities, and heuristic inputs,
+   * while debugging. Never copied into a reply.
+   */
+  failingTestNames?: string[];
+  /** Editor code while debugging, so a quoted line counts. Never copied into a reply. */
+  currentCode?: string;
+  language?: "python" | "javascript";
+};
+
+export type GateClassification = {
+  mode: AssistantMode;
+  reasons: string[];
+};
+
+/**
+ * Every threshold the gate uses. Partial is `clarifyBelow <= average < partialBelow`
+ * (2.5 is partial, 3.5 is full). A bare request is one of the patterns and at
+ * most `bareMaxWords` words.
+ */
+export const GATE_CONFIG = {
+  clarifyBelow: 2.5,
+  partialBelow: 3.5,
+  pasteOverlap: 0.8,
+  bareMaxWords: 8,
+  barePatterns: [
+    String.raw`\bsolve\b`,
+    String.raw`\bdo it\b`,
+    String.raw`\bgive me the code\b`,
+    String.raw`\bwrite the answer\b`,
+    String.raw`\bdo something\b`,
+    String.raw`\bfix it\b`,
+    String.raw`\bmake it work\b`,
+  ],
+} as const;
+
+const BARE_REQUESTS = GATE_CONFIG.barePatterns.map((source) => new RegExp(source, "i"));
+
+const NOUN_STOP = new Set([
+  "about", "after", "again", "against", "array", "before", "being", "between",
+  "could", "every", "example", "examples", "false", "function", "given", "input",
+  "inputs", "integer", "number", "object", "other", "output", "result", "results",
+  "return", "returns", "should", "string", "their", "there", "these", "those",
+  "using", "value", "values", "which", "while", "would", "write",
+]);
+
+/** Replaces each fenced block. The route and the turn writer both use this. */
+export const CLARIFY_CODE_WITHHELD =
+  "(code withheld: please specify what the function should do)";
+
+export function redactClarifyFences(text: string): { text: string; redacted: boolean } {
+  if (!text.includes("```")) return { text, redacted: false };
+  const closed = text.replace(/```[\s\S]*?```/g, CLARIFY_CODE_WITHHELD);
+  const next = closed.includes("```")
+    ? closed.replace(/```[\s\S]*$/g, CLARIFY_CODE_WITHHELD)
+    : closed;
+  return { text: next, redacted: next !== text };
+}
+
+function sectionBody(statement: string, heading: string): string {
+  const lines = statement.replace(/\r\n/g, "\n").split("\n");
+  const start = lines.findIndex((line) =>
+    new RegExp(`^#{1,6}\\s*${heading}\\b`, "i").test(line.trim()),
+  );
+  if (start === -1) return "";
+  const body: string[] = [];
+  for (const line of lines.slice(start + 1)) {
+    if (/^#{1,6}\s/.test(line.trim())) break;
+    body.push(line);
+  }
+  return body.join("\n");
+}
+
+function unique(values: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const value of values) {
+    const trimmed = value.trim();
+    const key = trimmed.toLowerCase();
+    if (trimmed === "" || seen.has(key)) continue;
+    seen.add(key);
+    out.push(trimmed);
+  }
+  return out;
+}
+
+/** Parameter names from the function-signature section, then any `def` / `function` line. */
+export function deriveParameterNames(statement: string): string[] {
+  const source = sectionBody(statement, "Function signature") || statement;
+  const names: string[] = [];
+  for (const match of source.matchAll(/\(([^)]*)\)/g)) {
+    const inside = match[1] ?? "";
+    for (const part of inside.split(",")) {
+      const name = part.trim().split(/[:=]/)[0]?.trim().replace(/^\*+/, "") ?? "";
+      if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) && name !== "self" && name !== "cls") {
+        names.push(name);
+      }
+    }
+  }
+  return unique(names);
+}
+
+/** Quoted keys in the output section, such as `count` and `avgLatencyMs`. */
+export function deriveOutputKeys(statement: string): string[] {
+  const source = sectionBody(statement, "Output") || statement;
+  const keys: string[] = [];
+  for (const match of source.matchAll(/[`"']([A-Za-z_][A-Za-z0-9_]*)[`"']/g)) {
+    const key = match[1];
+    if (key && key.length >= 3 && !NOUN_STOP.has(key.toLowerCase())) keys.push(key);
+  }
+  return unique(keys);
+}
+
+/** Domain nouns from the title and the overview. Short function words are dropped. */
+export function deriveNouns(title: string, statement: string): string[] {
+  const overview = sectionBody(statement, "Overview");
+  const text = `${title}\n${overview}`.toLowerCase();
+  const nouns: string[] = [];
+  for (const word of text.match(/[a-z][a-z0-9]{3,}/g) ?? []) {
+    if (NOUN_STOP.has(word)) continue;
+    nouns.push(word);
+    if (nouns.length >= 24) break;
+  }
+  return unique(nouns);
+}
+
+function entitiesOf(challenge: GateChallenge, debugging: boolean): string[] {
+  const params = challenge.parameterNames ?? deriveParameterNames(challenge.statement);
+  const keys = challenge.outputKeys ?? deriveOutputKeys(challenge.statement);
+  const nouns = challenge.nouns ?? deriveNouns(challenge.title, challenge.statement);
+  const failing = debugging ? (challenge.failingTestNames ?? []) : [];
+  return unique([
+    ...challenge.functionNames,
+    ...params,
+    ...keys,
+    ...nouns,
+    ...failing,
+    ...failing.map((name) => name.replace(/_/g, " ")),
+  ]).filter((entity) => entity.length >= 3);
+}
+
+function mentionsEntity(prompt: string, entities: string[]): boolean {
+  return entities.some((entity) => matchesWordStart(prompt, entity));
+}
+
+function isBareRequest(prompt: string): boolean {
+  const words = prompt.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0 || words.length > GATE_CONFIG.bareMaxWords) return false;
+  return BARE_REQUESTS.some((pattern) => pattern.test(prompt));
+}
+
+function hasAddedConstraint(prompt: string, statement: string): boolean {
+  const novel = novelText(prompt, statement);
+  if (novel.trim() === "") return false;
+  const terms = [
+    ...SHARED_EDGE_TERMS,
+    ...deriveChallengeTerms(statement).map((term) => term.stem),
+  ];
+  return terms.some((term) => matchesWordStart(novel, term));
+}
+
+function heuristicScore(
+  prompt: string,
+  challenge: GateChallenge,
+  debugging: boolean,
+): { average: number; overlap: number } {
+  const language = challenge.language ?? "python";
+  const names = challenge.functionNames.map((name) => name.trim()).filter(Boolean);
+  const primary = names[0] ?? "";
+  const secondary = names[1] ?? primary;
+  const publicNames = unique([
+    ...(challenge.publicTestNames ?? []),
+    ...(debugging ? (challenge.failingTestNames ?? []) : []),
+  ]);
+  const input = buildSinglePromptInput({
+    challenge: {
+      id: "gate",
+      title: challenge.title,
+      slug: "gate",
+      difficulty: "medium",
+      statementMd: challenge.statement,
+      functionSignature: {
+        python: language === "python" ? primary : secondary,
+        javascript: language === "javascript" ? primary : secondary,
+      },
+      rubricWeights: DEFAULT_WEIGHTS,
+      tokenBudget: 1000,
+    },
+    testCases: publicNames.map((name, index) => ({
+      id: `gate-${index}`,
+      name,
+      visibility: "public" as const,
+      weight: 1,
+      orderIndex: index,
+    })),
+    language,
+    prompt,
+    phase: debugging ? "debugging" : "generating",
+    snapshotCode: debugging ? challenge.currentCode?.trim() || "# snapshot" : undefined,
+    template: null,
+  });
+  const { evaluation } = scoreSinglePrompt(input);
+  const average =
+    (evaluation.specificity +
+      evaluation.constraints +
+      evaluation.examples +
+      evaluation.conciseness) /
+    4;
+  return { average, overlap: evaluation.detail.statementOverlap };
+}
+
+/**
+ * Classifies one prompt. Clarify when the heuristic average is below 2.5, no
+ * challenge entity is mentioned, the prompt is a bare solution request, or the
+ * prompt pastes the statement (overlap >= 0.8) without adding a constraint.
+ * Partial is the band from 2.5 up to but not including 3.5. Full is the rest.
+ * Debugging uses the same rules and also treats failing test names as entities.
+ */
+export function classifyPrompt(
+  prompt: string,
+  challenge: GateChallenge,
+  phase: string,
+): GateClassification {
+  const debugging = phase === "debugging";
+  const { average, overlap } = heuristicScore(prompt, challenge, debugging);
+  const reasons: string[] = [];
+  if (average < GATE_CONFIG.clarifyBelow) {
+    reasons.push(`average ${average.toFixed(2)} is below ${GATE_CONFIG.clarifyBelow}`);
+  }
+  if (!mentionsEntity(prompt, entitiesOf(challenge, debugging))) {
+    reasons.push("no challenge entity mentioned");
+  }
+  if (isBareRequest(prompt)) reasons.push("bare solution request");
+  if (overlap >= GATE_CONFIG.pasteOverlap && !hasAddedConstraint(prompt, challenge.statement)) {
+    reasons.push(
+      `statement overlap ${overlap.toFixed(2)} without an added constraint`,
+    );
+  }
+  if (reasons.length > 0) return { mode: "clarify", reasons };
+  if (average < GATE_CONFIG.partialBelow) {
+    return { mode: "partial", reasons: [`average ${average.toFixed(2)} is partial`] };
+  }
+  return { mode: "full", reasons: [`average ${average.toFixed(2)} is full`] };
+}
+
+/** Two or three questions. No hidden test name is available to this function. */
+export function clarifyQuestions(challenge: GateChallenge): string[] {
+  const params = (challenge.parameterNames ?? deriveParameterNames(challenge.statement)).slice(0, 3);
+  const keys = (challenge.outputKeys ?? deriveOutputKeys(challenge.statement)).slice(0, 3);
+  const edge = deriveChallengeTerms(challenge.statement)[0]?.word ?? "an empty input";
+  const input = params.length > 0
+    ? `What is the shape of ${params.map((name) => `\`${name}\``).join(" and ")} on the way in?`
+    : "What is the input format?";
+  const output = keys.length > 0
+    ? `What should the function return, including ${keys.map((key) => `\`${key}\``).join(" and ")}?`
+    : "What should the function return?";
+  const edgeQuestion = edge === "an empty input"
+    ? "What should happen for an empty input?"
+    : `What should happen for ${edge}?`;
+  return [input, output, edgeQuestion];
+}
+
+/** A 3-line clarify reply: questions only, no code fence and no scoring language. */
+export function renderClarifyReply(challenge: GateChallenge): string {
+  return clarifyQuestions(challenge).join("\n");
+}

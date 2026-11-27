@@ -195,7 +195,11 @@ export function ReplayPlayer({ data }: { data: ReplayData }) {
           )}
         </div>
         <div className="flex min-h-0 flex-col divide-y divide-border">
-          <section aria-label="Transcript" className="min-h-0 flex-1 overflow-y-auto p-3">
+          <section
+            aria-label="Transcript"
+            tabIndex={0}
+            className="min-h-0 flex-1 overflow-y-auto p-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
             <h2 className="mb-2 text-xs font-medium text-muted-foreground">
               Transcript <span className="font-mono">({frame.transcript.length} prompts)</span>
             </h2>
@@ -214,7 +218,11 @@ export function ReplayPlayer({ data }: { data: ReplayData }) {
               </ol>
             )}
           </section>
-          <section aria-label="Last run" className="max-h-44 shrink-0 overflow-y-auto p-3">
+          <section
+            aria-label="Last run"
+            tabIndex={0}
+            className="max-h-44 shrink-0 overflow-y-auto p-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
             <h2 className="mb-2 text-xs font-medium text-muted-foreground">Last run</h2>
             {run === null ? (
               <p className="text-sm text-muted-foreground">No runs yet.</p>

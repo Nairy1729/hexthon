@@ -18,6 +18,7 @@ vi.mock("@/lib/admin/mutations", () => ({
   ...mutations,
 }));
 vi.mock("@/lib/admin/verify", () => ({ verifyReference: vi.fn(), previewTemplate: vi.fn() }));
+vi.mock("@/lib/admin/queries", () => ({ getAdminChallenge: vi.fn() }));
 
 const ID = "7d4d4e7e-0f43-4a1d-9a63-5c1f3d1d9e11";
 

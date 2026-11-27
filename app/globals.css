@@ -46,6 +46,7 @@
   --color-card: var(--card);
   --color-pass: var(--pass);
   --color-pass-foreground: var(--pass-foreground);
+  --color-pass-ink: var(--pass-ink);
   --color-warn: var(--warn);
   --color-warn-foreground: var(--warn-foreground);
   --color-warn-ink: var(--warn-ink);
@@ -92,6 +93,8 @@
   --ring: #1f4e79;
   --pass: #1b7f4e;
   --pass-foreground: #ffffff;
+  /* Pass text on a pass tint. --pass is 4.1:1 there; text needs 4.5:1. */
+  --pass-ink: #146b41;
   --warn: #b7791f;
   --warn-foreground: #ffffff;
   /* Warning text. --warn (3.4:1 on the page) is for fills, borders and icons; text needs 4.5:1. */
@@ -138,6 +141,7 @@
   --ring: #7fb2e5;
   --pass: #5bc48a;
   --pass-foreground: #0f0f0e;
+  --pass-ink: #5bc48a;
   --warn: #e2b04a;
   --warn-foreground: #0f0f0e;
   --warn-ink: #e2b04a;
@@ -229,6 +233,22 @@
 
 .ledger-ring-arc {
   animation: ledger-ring-fill 600ms var(--ease-out-ledger) 1 both;
+}
+
+/* Route content fades in and rises 4px; `backwards` leaves no transform behind for fixed or sticky children. */
+@keyframes ledger-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.ledger-enter {
+  animation: ledger-enter 180ms var(--ease-out-ledger) backwards;
+}
+
+.ledger-enter-delayed {
+  animation-delay: 40ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
