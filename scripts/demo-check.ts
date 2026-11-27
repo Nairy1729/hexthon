@@ -4,7 +4,7 @@ import { and, eq, ilike } from "drizzle-orm";
 import { buildMockResponseText } from "../lib/ai/mock";
 import { extractCode } from "../lib/ai/extract";
 import { loadMockFixture } from "../lib/ai/fixture";
-import { getModel, googleApiKey, resolveProviderName } from "../lib/ai/providers";
+import { getModel, googleApiKey, googleModelId, resolveProviderName } from "../lib/ai/providers";
 import { db, sqlClient } from "../lib/db";
 import { challenges, scorecards, sessions, testCases, type JsonValue } from "../lib/db/schema";
 import { validateEnv } from "../lib/env";
@@ -106,6 +106,31 @@ async function main() {
     if (!code) throw new Error("mock response had no python code block");
     return { detail: `${code.split("\n").length} lines of python` };
   });
+
+  if ((process.env.AI_PROVIDER ?? "").trim().toLowerCase() === "google" && googleApiKey()) {
+    await check("Gemini models exist", async () => {
+      const wanted = (["generate", "grade", "summarize"] as const).map((purpose) => googleModelId(purpose));
+      const started = Date.now();
+      const available = new Set<string>();
+      let pageToken = "";
+      do {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000${pageToken ? `&pageToken=${pageToken}` : ""}`;
+        const response = await fetch(url, {
+          headers: { "x-goog-api-key": googleApiKey() },
+          signal: AbortSignal.timeout(15_000),
+        });
+        if (!response.ok) throw new Error(`models list answered ${response.status}`);
+        const body = (await response.json()) as { models?: Array<{ name: string }>; nextPageToken?: string };
+        for (const model of body.models ?? []) available.add(model.name.replace(/^models\//, ""));
+        pageToken = body.nextPageToken ?? "";
+      } while (pageToken);
+      const latency = Date.now() - started;
+      const missing = [...new Set(wanted)].filter((id) => !available.has(id));
+      const ids = `generate ${wanted[0]}, grade ${wanted[1]}, summarize ${wanted[2]}`;
+      if (missing.length > 0) throw new Error(`missing on this key: ${missing.join(", ")} (${ids})`);
+      return { detail: `${ids}; listed in ${latency} ms` };
+    });
+  }
 
   const live = resolveProviderName() === "google" && !["true", "1"].includes((process.env.MOCK_AI ?? "").toLowerCase());
   if (live) {

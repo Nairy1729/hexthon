@@ -5,6 +5,7 @@ import { z } from "zod";
 import { ADMIN_ONLY, denyUnless, type Forbidden } from "@/lib/auth/guard";
 import {
   duplicateChallenge,
+  enforcePublishGate,
   publishChallenge,
   saveBugTemplates,
   saveDetails,
@@ -43,6 +44,12 @@ function refresh(id?: string): void {
   if (id) revalidatePath(`/admin/challenges/${id}/edit`);
 }
 
+/** A save can leave a published challenge below 8/8; the gate then unpublishes it. */
+async function afterSave(challengeId: string, result: { ok: boolean }): Promise<void> {
+  if (result.ok) await enforcePublishGate(challengeId);
+  refresh(challengeId);
+}
+
 async function withId<T>(id: unknown, run: (id: string) => Promise<T>): Promise<T | Bad> {
   const parsed = idSchema.safeParse(id);
   if (!parsed.success) return { ok: false, error: "bad_request" };
@@ -65,7 +72,7 @@ export async function saveDetailsAction(
   }
   return withId(id, async (challengeId) => {
     const result = await saveDetails(challengeId, parsed.data);
-    refresh(challengeId);
+    await afterSave(challengeId, result);
     return result;
   });
 }
@@ -80,7 +87,7 @@ export async function saveTestsAction(
   if (!parsed.success) return { ok: false, error: "invalid", fields: fieldErrors(parsed.error) };
   return withId(id, async (challengeId) => {
     const result = await saveTests(challengeId, parsed.data.tests);
-    refresh(challengeId);
+    await afterSave(challengeId, result);
     return result;
   });
 }
@@ -95,7 +102,7 @@ export async function saveReferenceAction(
   if (!parsed.success) return { ok: false, error: "invalid", fields: fieldErrors(parsed.error) };
   return withId(id, async (challengeId) => {
     const result = await saveReference(challengeId, parsed.data);
-    refresh(challengeId);
+    await afterSave(challengeId, result);
     return result;
   });
 }
@@ -110,7 +117,7 @@ export async function saveBugTemplatesAction(
   if (!parsed.success) return { ok: false, error: "invalid", fields: fieldErrors(parsed.error) };
   return withId(id, async (challengeId) => {
     const result = await saveBugTemplates(challengeId, parsed.data.templates);
-    refresh(challengeId);
+    await afterSave(challengeId, result);
     return result;
   });
 }
@@ -125,7 +132,7 @@ export async function saveRubricAction(
   if (!parsed.success) return { ok: false, error: "invalid", fields: fieldErrors(parsed.error) };
   return withId(id, async (challengeId) => {
     const result = await saveRubric(challengeId, parsed.data);
-    refresh(challengeId);
+    await afterSave(challengeId, result);
     return result;
   });
 }

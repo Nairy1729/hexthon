@@ -26,6 +26,12 @@ describe("validateEnv", () => {
     expect(validateEnv({ ...base, AI_PROVIDER: "google" })).toEqual({ ok: true });
   });
 
+  it("fails when the selected provider has no key even if another provider's key is set", () => {
+    const env = { DATABASE_URL: base.DATABASE_URL, AI_PROVIDER: "openai", MOCK_AI: "false", GEMINI_API_KEY: "k" };
+    expect(issueNames(env)).toEqual(["OPENAI_API_KEY"]);
+    expect(validateEnv({ ...env, MOCK_AI: "true" })).toEqual({ ok: true });
+  });
+
   it("rejects an unknown provider, executor or technique", () => {
     expect(issueNames({ ...base, AI_PROVIDER: "gemini" })).toEqual(["AI_PROVIDER"]);
     expect(issueNames({ ...base, EXECUTOR: "docker" })).toEqual(["EXECUTOR"]);

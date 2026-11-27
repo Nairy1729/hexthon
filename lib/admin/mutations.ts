@@ -7,7 +7,7 @@ import {
   testCases,
   type JsonValue,
 } from "@/lib/db/schema";
-import { evaluatePublishChecklist, type ChecklistResult } from "./publishChecklist";
+import { evaluatePublishChecklist, publishGate, type ChecklistResult } from "./publishChecklist";
 import { checklistInputFrom, loadChallengeParts } from "./queries";
 import {
   DEFAULT_RUBRIC,
@@ -361,10 +361,9 @@ async function checklistNow(challengeId: string): Promise<ChecklistResult | null
  * templates that were not previewed, are checked inline before the verdict.
  * A failing item refuses the publish and is returned for the UI to list.
  */
-export async function publishChallenge(challengeId: string): Promise<PublishResult> {
+async function checklistWithInlineChecks(challengeId: string): Promise<ChecklistResult | null> {
   let checklist = await checklistNow(challengeId);
-  if (!checklist) return { ok: false, error: "not_found" };
-
+  if (!checklist) return null;
   if (!checklist.passed) {
     const parts = await loadChallengeParts(challengeId);
     const languages = parts?.challenge.languages ?? [];
@@ -379,10 +378,34 @@ export async function publishChallenge(challengeId: string): Promise<PublishResu
     }
     checklist = (await checklistNow(challengeId)) ?? checklist;
   }
-  if (!checklist.passed) return { ok: false, error: "checklist_failed", checklist };
+  return checklist;
+}
 
+export async function publishChallenge(challengeId: string): Promise<PublishResult> {
+  const checklist = await checklistWithInlineChecks(challengeId);
+  if (!checklist) return { ok: false, error: "not_found" };
+  if (publishGate(false, checklist) !== "publishable") {
+    return { ok: false, error: "checklist_failed", checklist };
+  }
   await db.update(challenges).set({ isPublished: true, updatedAt: new Date() }).where(eq(challenges.id, challengeId));
   return { ok: true, isPublished: true, checklist };
+}
+
+/**
+ * Runs after every admin save. A published challenge whose checklist is no
+ * longer complete, after stale checks re-run inline, is unpublished.
+ */
+export async function enforcePublishGate(challengeId: string): Promise<{ unpublished: boolean }> {
+  const [row] = await db
+    .select({ isPublished: challenges.isPublished })
+    .from(challenges)
+    .where(eq(challenges.id, challengeId))
+    .limit(1);
+  if (!row?.isPublished) return { unpublished: false };
+  const checklist = await checklistWithInlineChecks(challengeId);
+  if (!checklist || publishGate(true, checklist) !== "unpublish") return { unpublished: false };
+  await db.update(challenges).set({ isPublished: false, updatedAt: new Date() }).where(eq(challenges.id, challengeId));
+  return { unpublished: true };
 }
 
 export async function unpublishChallenge(challengeId: string): Promise<PublishResult> {

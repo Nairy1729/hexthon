@@ -181,16 +181,21 @@ export function createScoringService(store: ScoreStore, deps: ScoringDeps = {}) 
 
   /**
    * Scores a closed session. A completed scorecard is returned as is unless
-   * `force`. Calls for one session are serialized, and a call that arrives
-   * while one is running joins it. A scoring error is stored on the row
-   * (status `failed`) and returned, not thrown; an open or unknown session throws.
+   * `force`. Calls for one session are serialized: a call that arrives while
+   * one is running joins it, but a forced call waits for it and then computes
+   * again, because the data may have changed since the running one read it.
+   * A scoring error is stored on the row (status `failed`) and returned, not
+   * thrown; an open or unknown session throws.
    */
   function scoreSession(
     sessionId: string,
     options: { force?: boolean } = {},
   ): Promise<ScorecardRecord> {
     const running = inFlight.get(sessionId);
-    if (running) return running;
+    if (running) {
+      if (!options.force) return running;
+      return running.catch(() => undefined).then(() => scoreSession(sessionId, options));
+    }
     const job = (async () => {
       if (!options.force) {
         const existing = await store.getRecord(sessionId);

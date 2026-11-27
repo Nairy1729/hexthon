@@ -5,6 +5,7 @@ const mutations = vi.hoisted(() => ({
   saveRubric: vi.fn(async () => ({ ok: true, id: "x", updatedAt: "now", checklist: { items: [], passed: true, failing: [] } })),
   publishChallenge: vi.fn(),
   duplicateChallenge: vi.fn(),
+  enforcePublishGate: vi.fn(async () => ({ unpublished: false })),
 }));
 
 vi.mock("@/lib/persona", () => ({ getPersona: async () => persona.current }));
@@ -49,5 +50,13 @@ describe("admin Server Actions", () => {
     const bad = await saveRubricAction(ID, { promptQuality: 30, promptImprovement: 20, testCases: 30, debugTestCases: 25 });
     expect(bad).toMatchObject({ ok: false, error: "invalid" });
     expect(mutations.saveRubric).toHaveBeenCalledTimes(1);
+  });
+
+  it("re-runs the publish gate after a successful save", async () => {
+    persona.current = "admin";
+    mutations.enforcePublishGate.mockClear();
+    const { saveRubricAction } = await import("./admin");
+    await saveRubricAction(ID, { promptQuality: 40, promptImprovement: 10, testCases: 30, debugTestCases: 20 });
+    expect(mutations.enforcePublishGate).toHaveBeenCalledWith(ID);
   });
 });
