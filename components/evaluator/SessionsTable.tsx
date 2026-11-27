@@ -44,6 +44,7 @@ const BAND_CLASS = {
 } as const;
 
 const PAGE_SIZE = 25;
+const MAX_COMPARE = 3;
 
 function Dot({ title }: { title: string }) {
   return <span className="inline-block size-1.5 rounded-full bg-info" title={title} aria-label={title} />;
@@ -164,9 +165,10 @@ export function SessionsTable({ rows, filters }: { rows: DashboardRow[]; filters
             onClick={(event) => event.stopPropagation()}
           />
         ),
-        cell: ({ row }) => (
+        cell: ({ row, table }) => (
           <Checkbox
             aria-label={`Select ${row.original.candidateName}`}
+            disabled={!row.getIsSelected() && Object.keys(table.getState().rowSelection).length >= MAX_COMPARE}
             checked={row.getIsSelected()}
             onCheckedChange={(value) => row.toggleSelected(value === true)}
             onClick={(event) => event.stopPropagation()}

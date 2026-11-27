@@ -18,6 +18,19 @@ describe("buildReplay", () => {
     ]);
   });
 
+  it("builds a 20-event replay well inside 1 second and still marks the defect", () => {
+    const base = steadyImprover;
+    const start = performance.now();
+    let built = buildReplay(base);
+    for (let i = 0; i < 100; i += 1) built = buildReplay(base);
+    expect(performance.now() - start).toBeLessThan(1000);
+    expect(built.events.length).toBeGreaterThanOrEqual(15);
+    expect(built.injectionMs).not.toBeNull();
+    const frame = frameAt(built, built.injectionMs ?? 0);
+    expect(frame.phase).toBe("bug_injected");
+    expect(frame.lastRun?.isBaseline).toBe(true);
+  });
+
   it("puts a phase change after the run that caused it at the same instant", () => {
     const index = data.events.findIndex((event) => event.kind === "phase" && event.phase === "bug_injected");
     expect(data.events[index - 1]?.kind).toBe("run");
