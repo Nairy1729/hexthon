@@ -12,6 +12,7 @@ export async function loadGateChallenge(input: {
   sessionId: string;
   challenge: {
     id: string;
+    slug: string;
     title: string;
     statementMd: string;
     functionSignature: { python: string; javascript: string };
@@ -42,6 +43,8 @@ export async function loadGateChallenge(input: {
   }
 
   return {
+    slug: challenge.slug,
+    debugging: input.debugging,
     title: challenge.title,
     statement: challenge.statementMd,
     functionNames: [challenge.functionSignature[language], challenge.functionSignature[other]],

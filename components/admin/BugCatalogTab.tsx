@@ -37,6 +37,7 @@ import { cn } from "@/lib/utils";
 import type { TabProps } from "./editor-types";
 import { FieldError } from "./FieldError";
 import { INNER_TABS_LIST, INNER_TABS_TRIGGER } from "./inner-tabs";
+import { panelIds, tabScope, triggerIds } from "./tab-ids";
 import { TagInput } from "./TagInput";
 import { TestMultiSelect } from "./TestMultiSelect";
 import { useTabForm } from "./useTabForm";
@@ -318,6 +319,7 @@ function TemplateRow({
 export function BugCatalogTab(props: TabProps) {
   const { challenge, challengeId, onRefresh, shared } = props;
   const languages = challenge?.languages ?? [...LANGUAGES];
+  const scope = tabScope("bugs", challenge?.slug);
   const [active, setActive] = useState<AdminLanguage>(languages[0] ?? "python");
   const [openIds, setOpenIds] = useState<Set<string>>(new Set());
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
@@ -395,6 +397,7 @@ export function BugCatalogTab(props: TabProps) {
                 key={language}
                 value={language}
                 className={cn("font-mono text-xs", INNER_TABS_TRIGGER)}
+                {...triggerIds(scope, language)}
               >
                 {language} ({watched.filter((row) => row.language === language).length})
               </TabsTrigger>
@@ -402,7 +405,7 @@ export function BugCatalogTab(props: TabProps) {
           </TabsList>
           {/* Empty, hidden panels so each trigger's aria-controls points at an element that exists. */}
           {languages.map((language) => (
-            <TabsContent key={language} value={language} forceMount hidden />
+            <TabsContent key={language} value={language} forceMount hidden {...panelIds(scope, language)} />
           ))}
         </Tabs>
         <div className="ml-auto flex gap-2">

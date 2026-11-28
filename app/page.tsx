@@ -24,7 +24,9 @@ function safeModeLabel(): string {
   }
 }
 
-export default async function LandingPage() {
+export default async function LandingPage({ searchParams }: { searchParams: Promise<{ trace?: string | string[] }> }) {
+  const { trace: traceParam } = await searchParams;
+  const finalFrame = traceParam === "final";
   const [stats, ids] = await Promise.all([getLandingStats(), getDemoCompareIds()]);
   const trace = loadTrace();
   const executor = describeExecutor().kind === "piston" ? "Piston executor" : "Local executor";
@@ -63,7 +65,7 @@ export default async function LandingPage() {
           </div>
 
           <div className="flex min-w-0 justify-center min-[1100px]:justify-end">
-            <SessionTrace challenge={trace.challenge} session={trace.priya} />
+            <SessionTrace challenge={trace.challenge} session={trace.priya} final={finalFrame} />
           </div>
         </section>
 

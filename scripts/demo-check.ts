@@ -11,6 +11,7 @@ import { validateEnv } from "../lib/env";
 import { getExecutor } from "../lib/execution";
 import { runTests } from "../lib/execution/runner";
 import { executorHealth } from "../lib/health/executor";
+import { HEAP_WARN_MB, heapStatus } from "../lib/health/heap";
 
 /**
  * Is the demo ready?  pnpm demo:check
@@ -160,6 +161,20 @@ async function main() {
     if (body.status === "down") throw new Error(`health is down: ${(body.failing ?? []).join(", ")}`);
     if (body.status !== "ok") return { status: "warn", detail: `health is ${body.status}: ${(body.failing ?? []).join(", ")}` };
     return { detail: `${BASE_URL} status ok` };
+  });
+
+  await check("Dev server heap", async () => {
+    const response = await fetch(`${BASE_URL}/api/health`, { signal: AbortSignal.timeout(10_000) }).catch(() => null);
+    if (!response) throw new Error(`no server at ${BASE_URL}; start it with pnpm dev`);
+    const body = (await response.json()) as { heapUsedMb?: number };
+    if (typeof body.heapUsedMb !== "number") throw new Error("/api/health has no heapUsedMb; restart the server");
+    if (heapStatus(body.heapUsedMb) === "warn") {
+      return {
+        status: "warn",
+        detail: `${body.heapUsedMb} MB used, above ${HEAP_WARN_MB} MB; restart: Ctrl+C, pnpm dev, reload`,
+      };
+    }
+    return { detail: `${body.heapUsedMb} MB used (warns above ${HEAP_WARN_MB} MB)` };
   });
 
   await check(`Published challenges = ${EXPECTED_PUBLISHED}`, async () => {

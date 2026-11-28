@@ -123,9 +123,9 @@ const WORKSPACE_SHOTS: Shot[] = [
 ];
 
 const OTHER_SHOTS: Shot[] = [
-  { name: "home", persona: "candidate", url: () => "/" },
-  { name: "home", persona: "evaluator", url: () => "/" },
-  { name: "home", persona: "admin", url: () => "/" },
+  { name: "home", persona: "candidate", url: () => "/?trace=final" },
+  { name: "home", persona: "evaluator", url: () => "/?trace=final" },
+  { name: "home", persona: "admin", url: () => "/?trace=final" },
   { name: "candidate", persona: "candidate", url: () => "/candidate" },
   {
     name: "candidate-scorecard",
@@ -232,6 +232,18 @@ async function shoot(
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(SETTLE_MS);
     if (shot.prepare) await shot.prepare(page);
+    // The Next dev overlay shows "N issues" for hydration warnings and runtime errors.
+    const overlayIssues = await page.evaluate(() => {
+      const root = document.querySelector("nextjs-portal")?.shadowRoot;
+      if (!root) return 0;
+      for (const element of Array.from(root.querySelectorAll("*"))) {
+        if (element.tagName === "STYLE" || element.children.length > 0) continue;
+        const match = /^(\d+)\s+issues?$/i.exec((element.textContent ?? "").trim());
+        if (match) return Number(match[1]);
+      }
+      return 0;
+    });
+    if (overlayIssues > 0) errors.push(`overlay: Next dev overlay shows ${overlayIssues} issue${overlayIssues === 1 ? "" : "s"}`);
     if (size.width === 1366) {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       if (overflow > 0) errors.push(`layout: page scrolls horizontally by ${overflow}px at 1366x768`);

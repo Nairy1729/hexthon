@@ -305,6 +305,7 @@ export type GenerationContext = {
   };
   challenge: {
     id: string;
+    slug: string;
     title: string;
     statementMd: string;
     functionSignature: { python: string; javascript: string };
@@ -324,6 +325,7 @@ export async function getGenerationContext(
       tokensUsed: sessions.tokensUsed,
       currentCode: sessions.currentCode,
       challengeId: challenges.id,
+      slug: challenges.slug,
       title: challenges.title,
       statementMd: challenges.statementMd,
       functionSignature: challenges.functionSignature,
@@ -344,6 +346,7 @@ export async function getGenerationContext(
     },
     challenge: {
       id: row.challengeId,
+      slug: row.slug,
       title: row.title,
       statementMd: row.statementMd,
       functionSignature: row.functionSignature,

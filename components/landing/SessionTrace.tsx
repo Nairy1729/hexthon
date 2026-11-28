@@ -27,11 +27,20 @@ function indentOf(line: string): number {
  * `useAnimate` drives `frameAt`, a pure function, so pausing is pausing the
  * clock. Under reduced motion it shows the settled last frame and runs nothing.
  */
-export function SessionTrace({ challenge, session }: { challenge: Trace["challenge"]; session: Trace["priya"] }) {
+export function SessionTrace({
+  challenge,
+  session,
+  final = false,
+}: {
+  challenge: Trace["challenge"];
+  session: Trace["priya"];
+  /** `/?trace=final`: render the settled last frame, the same path as reduced motion. */
+  final?: boolean;
+}) {
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const reduced = useReducedMotion();
-  const [mode, setMode] = useState<"pending" | "animated" | "static">("pending");
-  const [t, setT] = useState(0);
+  const [mode, setMode] = useState<"pending" | "animated" | "static">(final ? "static" : "pending");
+  const [t, setT] = useState(final ? FINAL_T : 0);
   const [hovered, setHovered] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
   const clock = useRef<{ pause: () => void; play: () => void; stop: () => void } | null>(null);
@@ -51,9 +60,10 @@ export function SessionTrace({ challenge, session }: { challenge: Trace["challen
   );
 
   useEffect(() => {
+    if (final) return;
     if (reduced === null) return;
     setMode(reduced ? "static" : "animated");
-  }, [reduced]);
+  }, [reduced, final]);
 
   useEffect(() => {
     if (mode === "static") {

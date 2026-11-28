@@ -20,6 +20,7 @@ import { CodeEditor } from "./LazyCodeEditor";
 import type { TabProps } from "./editor-types";
 import { FieldError } from "./FieldError";
 import { INNER_TABS_LIST, INNER_TABS_TRIGGER } from "./inner-tabs";
+import { panelIds, tabScope, triggerIds } from "./tab-ids";
 import { useTabForm } from "./useTabForm";
 
 const formSchema = z.object({
@@ -69,6 +70,7 @@ export function ReferenceTab(props: TabProps) {
       javascript: saved("javascript")?.code ?? "",
     },
   });
+  const scope = tabScope("reference", challenge?.slug);
   const [active, setActive] = useState<AdminLanguage>(languages[0] ?? "python");
   const verifying = shared.busy?.startsWith("verify:") ? (shared.busy.slice(7) as AdminLanguage) : null;
   const results = shared.verifyResults;
@@ -138,6 +140,7 @@ export function ReferenceTab(props: TabProps) {
               key={language}
               value={language}
               className={cn("font-mono text-xs", INNER_TABS_TRIGGER)}
+              {...triggerIds(scope, language)}
             >
               {language}
             </TabsTrigger>
@@ -146,7 +149,7 @@ export function ReferenceTab(props: TabProps) {
         {languages.map((language) => {
           const result = results[language];
           return (
-            <TabsContent key={language} value={language} className="flex flex-col gap-3">
+            <TabsContent key={language} value={language} className="flex flex-col gap-3" {...panelIds(scope, language)}>
               <div className="flex flex-wrap items-center gap-2">
                 <VerifiedChip reference={saved(language)} />
                 <span className="font-mono text-xs text-muted-foreground">entry {challenge?.entry[language] || "not set"}</span>

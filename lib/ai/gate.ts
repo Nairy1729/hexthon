@@ -1,4 +1,5 @@
 import { DEFAULT_WEIGHTS } from "@/lib/scoring/weights";
+import { buildClarifyQuestions } from "./clarify-templates";
 import {
   deriveChallengeTerms,
   SHARED_EDGE_TERMS,
@@ -10,6 +11,10 @@ export type AssistantMode = "clarify" | "partial" | "full";
 
 /** Everything the gate may read. Nouns are derived from the statement when omitted. */
 export type GateChallenge = {
+  /** Selects the hand-written clarify questions; unknown slugs get the generic set. */
+  slug?: string;
+  /** True in the debugging phase, so the questions ask about failing tests and the suspect. */
+  debugging?: boolean;
   title: string;
   statement: string;
   functionNames: string[];
@@ -318,21 +323,33 @@ export function classifyPrompt(
   return { mode: "full", reasons: [`average ${average.toFixed(2)} is full`] };
 }
 
-/** Two or three questions. No hidden test name is available to this function. */
+/**
+ * Keys of the returned object: names written as `"key":` in the Output section's object
+ * literal. Unlike deriveOutputKeys it never picks up other backticked words.
+ */
+export function deriveReturnShapeKeys(statement: string): string[] {
+  const source = sectionBody(statement, "Output");
+  const keys: string[] = [];
+  for (const match of source.matchAll(/["']([A-Za-z_][A-Za-z0-9_]*)["']\s*:/g)) {
+    if (match[1]) keys.push(match[1]);
+  }
+  return unique(keys);
+}
+
+/**
+ * Two or three questions from the hand-written templates. Only public names are used:
+ * while debugging, failing hidden tests are never named.
+ */
 export function clarifyQuestions(challenge: GateChallenge): string[] {
-  const params = (challenge.parameterNames ?? deriveParameterNames(challenge.statement)).slice(0, 3);
-  const keys = (challenge.outputKeys ?? deriveOutputKeys(challenge.statement)).slice(0, 3);
-  const edge = deriveChallengeTerms(challenge.statement)[0]?.word ?? "an empty input";
-  const input = params.length > 0
-    ? `What is the shape of ${params.map((name) => `\`${name}\``).join(" and ")} on the way in?`
-    : "What is the input format?";
-  const output = keys.length > 0
-    ? `What should the function return, including ${keys.map((key) => `\`${key}\``).join(" and ")}?`
-    : "What should the function return?";
-  const edgeQuestion = edge === "an empty input"
-    ? "What should happen for an empty input?"
-    : `What should happen for ${edge}?`;
-  return [input, output, edgeQuestion];
+  const publicNames = new Set(challenge.publicTestNames ?? []);
+  return buildClarifyQuestions({
+    slug: challenge.slug,
+    phase: challenge.debugging ? "debugging" : "generating",
+    functionName: challenge.functionNames[0] ?? "",
+    parameterNames: challenge.parameterNames ?? deriveParameterNames(challenge.statement),
+    returnKeys: challenge.outputKeys ?? deriveReturnShapeKeys(challenge.statement),
+    publicFailingTestNames: (challenge.failingTestNames ?? []).filter((name) => publicNames.has(name)),
+  });
 }
 
 /** A 3-line clarify reply: questions only, no code fence and no scoring language. */
