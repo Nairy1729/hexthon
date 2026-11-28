@@ -42,9 +42,12 @@ describe.skipIf(process.env.SYNTHETIC_E2E !== "1")("synthetic candidates (databa
       const sofia = byKey.sofia;
       if (!priya || !marcus || !elena || !daniel || !sofia) throw new Error("missing persona row");
 
-      expect(priya.total).toBeGreaterThanOrEqual(85);
+      expect(priya.total).toBe(94);
       expect(priya.defectFixed).toBe("yes");
-      expect(marcus.defectFixed).toBe("yes");
+      // Daniel types his own solution, so the gate does not move his score.
+      expect(daniel.total).toBe(37);
+      // Marcus's "fix it" and his one-line follow-up are gated, so his defect stays in.
+      expect(marcus.defectFixed).toBe("no");
       expect(elena.debugTestCases).toBe(0);
       expect(elena.defectFixed).toBe("n/a");
       expect(sofia.phase).toBe("expired");
@@ -60,7 +63,8 @@ describe.skipIf(process.env.SYNTHETIC_E2E !== "1")("synthetic candidates (databa
       const tally = (type: string) => events.filter((event) => event.type === type).length;
       expect(tally("tab_blur")).toBe(6);
       expect(tally("paste")).toBe(3);
-      expect(tally("budget_warning")).toBe(2);
+      // His pasted prompts get short clarify replies, so only the 50% warning fires.
+      expect(tally("budget_warning")).toBe(1);
     },
     300_000,
   );

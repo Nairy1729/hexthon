@@ -40,10 +40,12 @@ export function StatTiles({ tiles }: { tiles: DashboardTiles }) {
           definition="Sessions with a completed scorecard. Active sessions and closed ones not yet scored are not counted."
         />
         <Tile
-          label="Average total"
-          value={<CountUp value={tiles.averageTotal} format="decimal" />}
+          label="Median total"
+          value={<CountUp value={tiles.medianTotal} format="decimal" />}
           hint="of 100"
-          definition="Mean total across scored sessions. An evaluator override replaces the computed total for that session."
+          definition={`Median total across scored sessions; the average is ${
+            tiles.averageTotal === null ? "–" : tiles.averageTotal.toFixed(1)
+          }. An evaluator override replaces the computed total for that session.`}
         />
         <Tile
           label="Median tokens"

@@ -17,6 +17,7 @@ export type DashboardTiles = {
   sessions: number;
   scored: number;
   averageTotal: number | null;
+  medianTotal: number | null;
   medianTokens: number | null;
   averageSavingsPct: number | null;
   /** Share of sessions with an injected defect that fixed it, 0 to 100. Null when none had one. */
@@ -39,6 +40,7 @@ export function computeTiles(rows: readonly DashboardRow[]): DashboardTiles {
     sessions: rows.length,
     scored: scored.length,
     averageTotal: mean(totals),
+    medianTotal: median(totals),
     medianTokens: median(rows.map((row) => row.tokensUsed)),
     averageSavingsPct: mean(savings),
     defectFixedRate: withDefect.length === 0 ? null : (fixed / withDefect.length) * 100,

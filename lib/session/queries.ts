@@ -248,6 +248,8 @@ export type TurnDto = {
   promptTokens: number;
   completionTokens: number;
   createdAt: string;
+  /** Gate mode for the reply. Null on turns stored before the gate. */
+  assistantMode: "clarify" | "partial" | "full" | null;
   /** True when the code is withheld because the turn predates the injected defect. */
   locked: boolean;
   lockReason: LockReason | null;
@@ -268,6 +270,7 @@ export async function listTurns(sessionId: string): Promise<TurnDto[]> {
       promptTokens: promptTurns.promptTokens,
       completionTokens: promptTurns.completionTokens,
       createdAt: promptTurns.createdAt,
+      assistantMode: promptTurns.assistantMode,
     })
     .from(promptTurns)
     .where(eq(promptTurns.sessionId, sessionId))
@@ -302,6 +305,7 @@ export type GenerationContext = {
   };
   challenge: {
     id: string;
+    slug: string;
     title: string;
     statementMd: string;
     functionSignature: { python: string; javascript: string };
@@ -321,6 +325,7 @@ export async function getGenerationContext(
       tokensUsed: sessions.tokensUsed,
       currentCode: sessions.currentCode,
       challengeId: challenges.id,
+      slug: challenges.slug,
       title: challenges.title,
       statementMd: challenges.statementMd,
       functionSignature: challenges.functionSignature,
@@ -341,6 +346,7 @@ export async function getGenerationContext(
     },
     challenge: {
       id: row.challengeId,
+      slug: row.slug,
       title: row.title,
       statementMd: row.statementMd,
       functionSignature: row.functionSignature,
@@ -506,6 +512,7 @@ export async function getSessionHistory(
       promptTokens: promptTurns.promptTokens,
       completionTokens: promptTurns.completionTokens,
       createdAt: promptTurns.createdAt,
+      assistantMode: promptTurns.assistantMode,
     })
     .from(promptTurns)
     .where(eq(promptTurns.sessionId, sessionId))

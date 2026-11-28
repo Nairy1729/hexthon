@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluatePublishChecklist, type ChecklistInput } from "./publishChecklist";
+import { checklistCount, evaluatePublishChecklist, publishGate, type ChecklistInput } from "./publishChecklist";
 
 const NOW = new Date("2026-11-27T12:00:00Z");
 const hoursAgo = (hours: number) => new Date(NOW.getTime() - hours * 3_600_000);
@@ -171,5 +171,18 @@ describe("evaluatePublishChecklist", () => {
       "bugs_python",
       "bugs_javascript",
     ]);
+  });
+});
+
+describe("publishGate", () => {
+  it("publishes and keeps published only at a full checklist", () => {
+    const full = evaluatePublishChecklist(valid());
+    const short = evaluatePublishChecklist(valid({ statementMd: "## Examples\nshort" }));
+    expect(checklistCount(full)).toEqual({ passed: 8, total: 8 });
+    expect(publishGate(false, full)).toBe("publishable");
+    expect(publishGate(true, full)).toBe("keep_published");
+    expect(publishGate(false, short)).toBe("blocked");
+    expect(publishGate(true, short)).toBe("unpublish");
+    expect(checklistCount(short).passed).toBe(7);
   });
 });

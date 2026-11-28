@@ -23,6 +23,12 @@ import type { AdminChallengeRow } from "@/lib/admin/queries";
 import type { ChecklistItem } from "@/lib/admin/publishChecklist";
 
 const DIFFICULTY_LABEL = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
+const CHECKLIST_VARIANT = { complete: "pass", stale: "warn", failing: "fail" } as const;
+const CHECKLIST_TITLE = {
+  complete: "Every publish check passes",
+  stale: "Only re-runnable checks are out of date; publishing re-runs them",
+  failing: "At least one publish check fails",
+} as const;
 
 function Failures({ id, items, onDismiss }: { id: string; items: ChecklistItem[]; onDismiss: () => void }) {
   return (
@@ -146,6 +152,7 @@ export function ChallengesTable({ initialRows }: { initialRows: AdminChallengeRo
                 <TableHead className="text-right">Tests</TableHead>
                 <TableHead>Bug templates</TableHead>
                 <TableHead className="text-right">Sessions</TableHead>
+                <TableHead>Checklist</TableHead>
                 <TableHead>Published</TableHead>
                 <TableHead>Updated</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
@@ -175,6 +182,14 @@ export function ChallengesTable({ initialRows }: { initialRows: AdminChallengeRo
                       py {row.templates.python} · js {row.templates.javascript}
                     </TableCell>
                     <TableCell className="text-right font-mono text-xs">{row.sessions}</TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={CHECKLIST_VARIANT[row.checklist.state]}
+                        title={CHECKLIST_TITLE[row.checklist.state]}
+                      >
+                        {row.checklist.passed}/{row.checklist.total}
+                      </Badge>
+                    </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <Switch
@@ -217,7 +232,7 @@ export function ChallengesTable({ initialRows }: { initialRows: AdminChallengeRo
                 return [
                   main,
                   <TableRow key={`${row.id}-failures`} className="hover:bg-transparent">
-                    <TableCell colSpan={12} className="whitespace-normal">
+                    <TableCell colSpan={13} className="whitespace-normal">
                       <Failures
                         id={row.id}
                         items={rowFailures}

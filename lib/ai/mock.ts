@@ -8,6 +8,12 @@ import type {
 import { parseContextBlock } from "@/lib/tokens/context/format";
 import { countMessages, countTokens, type ChatMessage } from "@/lib/tokens/estimate";
 import type { CodeLanguage } from "./extract";
+import {
+  classifyPrompt as classifyPromptMode,
+  renderClarifyReply,
+  type AssistantMode,
+  type GateChallenge,
+} from "./gate";
 
 export const MOCK_PROVIDER = "mock";
 export const MOCK_MODEL_ID = "verdict-mock";
@@ -49,6 +55,15 @@ export type MockFixture = {
    * so the mock reads the code here when it checks whether a prompt quotes it.
    */
   currentCode?: string;
+  /**
+   * When set, the reply is routed by the specificity gate. Absent, the mock
+   * keeps its previous vague/specific behaviour so older callers stay stable.
+   */
+  gate?: GateChallenge;
+  /** Phase passed to the gate. Defaults to generating. */
+  gatePhase?: string;
+  /** Skips a second classification when the server already chose a mode. */
+  assistantMode?: AssistantMode;
 };
 
 export type MockDebug = {
@@ -162,10 +177,57 @@ export function buildMockDebugResponseText(
   return `${explanation}\n\n\`\`\`${fixture.language}\n${reply.code.trimEnd()}\n\`\`\`\n`;
 }
 
+const GENERIC_CLARIFY = [
+  "What is the input format?",
+  "What should the function return?",
+  "What should happen for an empty input?",
+].join("\n");
+
+function resolveMode(prompt: string, fixture: MockFixture): AssistantMode | null {
+  if (fixture.assistantMode) return fixture.assistantMode;
+  if (!fixture.gate) return null;
+  return classifyPromptMode(
+    parseContextBlock(prompt).prompt,
+    fixture.gate,
+    fixture.gatePhase ?? "generating",
+  ).mode;
+}
+
+function entryLine(code: string, language: CodeLanguage): string {
+  const pattern =
+    language === "python"
+      ? /^def\s+\w+\s*\([^)]*\)\s*(?:->\s*[^:\n]+)?:/m
+      : /^(?:async\s+)?function\s+\w+\s*\([^)]*\)/m;
+  return code.match(pattern)?.[0] ?? (language === "python" ? "def solve():" : "function solve()");
+}
+
+/** Signature, docstring, and TODOs. The body returns an empty value, so it cannot pass a suite. */
+export function buildPartialCode(prompt: string, fixture: MockFixture): string {
+  const signature = entryLine(fixture.cleanCode, fixture.language);
+  const named = prompt.match(/`([A-Za-z_][A-Za-z0-9_]*)`/)?.[1];
+  const todo = named ? `TODO: implement \`${named}\` only` : "TODO: implement the named case only";
+  const returnsObject = signature.includes("dict") || prompt.includes("{}");
+  const empty = returnsObject ? "{}" : "[]";
+  if (fixture.language === "python") {
+    return `${signature}\n    """${todo}."""\n    # ${todo}\n    return ${empty}\n`;
+  }
+  return `${signature} {\n  /**\n   * ${todo}.\n   */\n  // ${todo}\n  return ${empty};\n}\n`;
+}
+
+function partialResponse(prompt: string, fixture: MockFixture): string {
+  const code = buildPartialCode(parseContextBlock(prompt).prompt, fixture);
+  return `The signature and the open parts are below.\n\n\`\`\`${fixture.language}\n${code.trimEnd()}\n\`\`\`\n`;
+}
+
 export function buildMockResponseText(
   prompt: string,
   fixture: MockFixture,
 ): string {
+  const mode = resolveMode(prompt, fixture);
+  if (mode === "clarify") {
+    return fixture.gate ? renderClarifyReply(fixture.gate) : GENERIC_CLARIFY;
+  }
+  if (mode === "partial") return partialResponse(prompt, fixture);
   if (fixture.debug) return buildMockDebugResponseText(prompt, fixture);
   // The final message may close with a context block; only the candidate's own words count.
   const choice = chooseMockCode(parseContextBlock(prompt).prompt, fixture);

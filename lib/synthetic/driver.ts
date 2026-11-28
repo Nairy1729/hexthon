@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { extractCode } from "@/lib/ai/extract";
+import { redactClarifyFences } from "@/lib/ai/gate";
 import { startGeneration } from "@/lib/ai/generate";
 import { db } from "@/lib/db";
 import { bugTemplates, sessions } from "@/lib/db/schema";
@@ -76,7 +77,8 @@ export class Driver {
     }
     await started.result.consumeStream();
     await started.persisted;
-    const reply = await started.result.text;
+    const raw = await started.result.text;
+    const reply = started.assistantMode === "clarify" ? redactClarifyFences(raw).text : raw;
     const code = extractCode(reply, this.language);
     if (code) {
       this.code = code;

@@ -1,5 +1,8 @@
 import { count, sql } from "drizzle-orm";
 import { z } from "zod";
+import { checklistCount, evaluatePublishChecklist } from "@/lib/admin/publishChecklist";
+import { checklistInputFrom, loadChallengeParts } from "@/lib/admin/queries";
+import { previewMissingTemplates, verifyReference } from "@/lib/admin/verify";
 import { db, sqlClient } from "./index";
 import { assertSeedInvariants, seedChallenges } from "./seed/index";
 import {
@@ -189,6 +192,25 @@ async function main() {
     throw new Error(
       "Expected 3 challenges, 24 test cases, 6 reference solutions, and 18 bug templates",
     );
+  }
+
+  // Published challenges must stand at a full publish checklist: verify every
+  // reference and preview every template now, as the admin editor would.
+  const seeded = await db.select({ id: challenges.id, slug: challenges.slug }).from(challenges);
+  for (const challenge of seeded) {
+    for (const language of ["python", "javascript"] as const) {
+      const verified = await verifyReference(challenge.id, language);
+      if (!verified.ok) throw new Error(`${challenge.slug} ${language} reference did not verify`);
+      await previewMissingTemplates(challenge.id, language);
+    }
+    const parts = await loadChallengeParts(challenge.id);
+    if (!parts) throw new Error(`${challenge.slug} vanished after seeding`);
+    const checklist = evaluatePublishChecklist(checklistInputFrom(parts));
+    const { passed, total } = checklistCount(checklist);
+    console.log(`checklist ${challenge.slug}: ${passed}/${total}`);
+    if (!checklist.passed) {
+      throw new Error(`${challenge.slug} is published at ${passed}/${total}: ${checklist.failing.map((item) => item.detail).join("; ")}`);
+    }
   }
 }
 

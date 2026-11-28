@@ -211,6 +211,22 @@ function weightsItem(input: ChecklistInput): ChecklistItem {
   };
 }
 
+export type PublishGate = "publishable" | "keep_published" | "unpublish" | "blocked";
+
+/**
+ * Pure: what the publish gate does with a challenge after its checks ran.
+ * A challenge is published, and stays published, only at a full checklist.
+ */
+export function publishGate(isPublished: boolean, checklist: ChecklistResult): PublishGate {
+  if (checklist.passed) return isPublished ? "keep_published" : "publishable";
+  return isPublished ? "unpublish" : "blocked";
+}
+
+/** "8/8" style count for the list badge. */
+export function checklistCount(checklist: ChecklistResult): { passed: number; total: number } {
+  return { passed: checklist.items.length - checklist.failing.length, total: checklist.items.length };
+}
+
 /** Pure: every check a challenge must pass before it can be published. */
 export function evaluatePublishChecklist(input: ChecklistInput): ChecklistResult {
   const items: ChecklistItem[] = [statementItem(input), signaturesItem(input), testsItem(input)];

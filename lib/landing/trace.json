@@ -158,7 +158,7 @@
         "label": "Specificity",
         "points": 3,
         "max": 5,
-        "evidence": "Average 3.0/5 across 3 prompts. Named runLru in no prompt; named a language or return type in all 3 prompts; stated the output in all 3 prompts."
+        "evidence": "Average 3.0/5 across 3 prompts. Named runLru in no prompt; named a language or return type in all 3 prompts; stated the output in all 3 prompts. 3 of 3 prompts answered with clarifying questions."
       },
       {
         "label": "Examples and test references",

@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { getQueueStats } from "@/lib/execution/queue";
 import { reconcileStaleRuns } from "@/lib/execution/reconcile";
 import { executorHealth } from "@/lib/health/executor";
+import { heapUsedMb } from "@/lib/health/heap";
 import { summarizeHealth, type HealthReport } from "@/lib/health/report";
 
 export const runtime = "nodejs";
@@ -47,7 +48,7 @@ export async function GET() {
   }
 
   const summary = summarizeHealth({ db: dbStatus, aiConfigured: configured, executor });
-  const body: HealthReport & { queue: typeof queue; reconciledRuns: number; time: string } = {
+  const body: HealthReport & { queue: typeof queue; reconciledRuns: number; heapUsedMb: number; time: string } = {
     status: summary.status,
     db: dbStatus,
     ai: { ...ai, configured },
@@ -57,6 +58,7 @@ export async function GET() {
     failing: summary.failing,
     queue,
     reconciledRuns,
+    heapUsedMb: heapUsedMb(),
     time: new Date().toISOString(),
   };
   return NextResponse.json(body, { status: dbStatus === "ok" ? 200 : 503 });

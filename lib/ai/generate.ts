@@ -3,7 +3,12 @@ import { loadMockFixture } from "@/lib/ai/fixture";
 import { extractCode } from "@/lib/ai/extract";
 import { estimateCostUsd } from "@/lib/ai/pricing";
 import { toStreamTextInput } from "@/lib/ai/prompts";
+import { db } from "@/lib/db";
+import { integrityEvents } from "@/lib/db/schema";
 import { sessionUsesMock } from "./fallback";
+import { classifyPrompt, redactClarifyFences, type AssistantMode } from "./gate";
+import { loadGateChallenge } from "./gate-load";
+import { buildSystemPromptForMode } from "./system-prompts";
 import {
   getModel,
   ProviderConfigError,
@@ -38,6 +43,8 @@ export type GenerationStarted = {
   result: ReturnType<typeof streamText>;
   /** Settles when the PromptTurn and TokenLedger rows are written. */
   persisted: Promise<void>;
+  /** The gate's choice. A clarify stream must have its code fences replaced. */
+  assistantMode: AssistantMode;
 };
 
 export type GenerationOutcome = GenerationFailure | GenerationStarted;
@@ -127,6 +134,26 @@ export async function startGeneration(input: {
     provider: providerName,
   });
 
+  const currentCode = body.code ?? session.currentCode;
+  const gateChallenge = await loadGateChallenge({
+    sessionId,
+    challenge,
+    language,
+    debugging,
+    currentCode,
+  });
+  const gate = classifyPrompt(newPrompt, gateChallenge, session.phase);
+  const assistantMode = gate.mode;
+  const streamInput = toStreamTextInput(built.messages);
+  if (assistantMode !== "full") {
+    // One variant per mode; each stays byte-identical across requests.
+    const variant = buildSystemPromptForMode(challenge, language, assistantMode);
+    streamInput.instructions =
+      typeof streamInput.instructions === "string"
+        ? variant
+        : { ...streamInput.instructions, content: variant };
+  }
+
   let resolved: ResolvedModel;
   try {
     let mockFixture =
@@ -136,7 +163,7 @@ export async function startGeneration(input: {
     if (mockFixture) {
       // Server-only. The mock reads the editor code itself because diff_context
       // may send only the changed lines.
-      mockFixture = { ...mockFixture, currentCode: body.code ?? session.currentCode };
+      mockFixture = { ...mockFixture, currentCode, gate: gateChallenge, assistantMode };
     }
     if (mockFixture && debugging) {
       // Server-only: the mock may answer with the candidate's own fixed code.
@@ -164,7 +191,7 @@ export async function startGeneration(input: {
 
   const result = streamText({
     model: resolved.model,
-    ...toStreamTextInput(built.messages),
+    ...streamInput,
     temperature: TEMPERATURE,
     maxOutputTokens: MAX_OUTPUT_TOKENS,
     onError: ({ error }) => {
@@ -173,7 +200,19 @@ export async function startGeneration(input: {
     },
     onFinish: async (event) => {
       try {
-        const responseText = event.text;
+        let responseText = event.text;
+        if (assistantMode === "clarify") {
+          const guarded = redactClarifyFences(event.text);
+          if (guarded.redacted) {
+            console.warn(`generate: clarify reply carried code; fences withheld (session ${sessionId})`);
+            await db.insert(integrityEvents).values({
+              sessionId,
+              type: "gate_withheld",
+              metadata: { provider: resolved.provider, model: resolved.modelId },
+            });
+          }
+          responseText = guarded.text;
+        }
         const usageEstimated =
           event.usage.inputTokens === undefined ||
           event.usage.outputTokens === undefined;
@@ -186,6 +225,7 @@ export async function startGeneration(input: {
           phase: session.phase,
           prompt: newPrompt,
           responseText,
+          assistantMode,
           codeSnapshot: extractCode(responseText, language) ?? "",
           promptTokens,
           completionTokens,
@@ -222,5 +262,5 @@ export async function startGeneration(input: {
     },
   });
 
-  return { ok: true, result, persisted };
+  return { ok: true, result, persisted, assistantMode };
 }

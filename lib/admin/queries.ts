@@ -10,7 +10,12 @@ import {
   type JsonValue,
   type RubricWeights,
 } from "@/lib/db/schema";
-import { evaluatePublishChecklist, type ChecklistInput, type ChecklistResult } from "./publishChecklist";
+import {
+  checklistCount,
+  evaluatePublishChecklist,
+  type ChecklistInput,
+  type ChecklistResult,
+} from "./publishChecklist";
 import { LANGUAGES, type AdminLanguage } from "./schemas";
 
 export type AdminChallengeRow = {
@@ -27,6 +32,8 @@ export type AdminChallengeRow = {
   sessions: number;
   isPublished: boolean;
   updatedAt: string;
+  /** Publish checklist count; `stale` when only re-runnable checks fail. */
+  checklist: { passed: number; total: number; state: "complete" | "stale" | "failing" };
 };
 
 export type AdminTestDto = {
@@ -113,6 +120,16 @@ export async function listAdminChallenges(): Promise<AdminChallengeRow[]> {
       .where(inArray(sessions.challengeId, ids))
       .groupBy(sessions.challengeId),
   ]);
+  const now = new Date();
+  const checklists = new Map<string, AdminChallengeRow["checklist"]>();
+  for (const row of rows) {
+    const parts = await loadChallengeParts(row.id);
+    if (!parts) continue;
+    const result = evaluatePublishChecklist(checklistInputFrom(parts, now));
+    const { passed, total } = checklistCount(result);
+    const state = result.passed ? "complete" : result.failing.every((item) => item.stale) ? "stale" : "failing";
+    checklists.set(row.id, { passed, total, state });
+  }
   return rows.map((row) => {
     const own = tests.filter((test) => test.challengeId === row.id);
     const publicTests = own.filter((test) => test.visibility === "public").length;
@@ -134,6 +151,7 @@ export async function listAdminChallenges(): Promise<AdminChallengeRow[]> {
       sessions: sessionCounts.find((entry) => entry.challengeId === row.id)?.total ?? 0,
       isPublished: row.isPublished,
       updatedAt: row.updatedAt.toISOString(),
+      checklist: checklists.get(row.id) ?? { passed: 0, total: 0, state: "failing" },
     };
   });
 }

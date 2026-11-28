@@ -217,6 +217,7 @@ export function AssistantPanel({
                     }
                     tokens={turn.promptTokens + turn.completionTokens}
                     codeHidden={turn.locked && turn.codeHidden}
+                    mode={turn.assistantMode}
                     onApply={
                       hasCode && !turn.locked
                         ? () => store.getState().applyAssistantCode(turn.codeSnapshot)

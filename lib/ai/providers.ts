@@ -9,6 +9,7 @@ export const OPENAI_MODEL_ID = "gpt-4o-mini";
 export const ANTHROPIC_MODEL_ID = "claude-3-5-haiku-latest";
 // gemini-2.5-flash and -flash-lite answer 404 "no longer available to new users" and are
 // retired on 2026-12-01; gemini-3.5-flash-lite is the verified, priced replacement for all three roles.
+// Checked against the Gemini models list on this key on 2026-11-28 (pnpm demo:check repeats it).
 export const GOOGLE_GENERATE_MODEL_ID = "gemini-3.5-flash-lite";
 export const GOOGLE_LITE_MODEL_ID = "gemini-3.5-flash-lite";
 

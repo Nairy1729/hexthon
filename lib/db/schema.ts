@@ -63,6 +63,7 @@ export const integrityEventTypeEnum = pgEnum("integrity_event_type", [
   "hint_accepted",
   "provider_fallback",
   "scorecard_viewed",
+  "gate_withheld",
 ]);
 
 export type RubricWeights = {
@@ -461,6 +462,8 @@ export const promptTurns = pgTable(
     phase: phaseEnum("phase").notNull(),
     prompt: text("prompt").notNull(),
     responseText: text("response_text").notNull(),
+    /** Gate mode for this reply: clarify, partial, or full. Null on rows from before the gate. */
+    assistantMode: text("assistant_mode").$type<"clarify" | "partial" | "full">(),
     codeSnapshot: text("code_snapshot").notNull(),
     contextStrategy: jsonb("context_strategy").$type<ContextStrategy>().notNull(),
     promptTokens: integer("prompt_tokens").notNull(),

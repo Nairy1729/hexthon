@@ -27,6 +27,7 @@ import type { AdminChallengeDetail } from "@/lib/admin/queries";
 import type { ChecklistItem, ChecklistResult, EditorTab } from "@/lib/admin/publishChecklist";
 import { ChecklistPopover } from "./ChecklistPopover";
 import { EDITOR_TABS, isEditorTab, type EditorShared, type SaveHandler } from "./editor-types";
+import { panelIds, tabScope, triggerIds } from "./tab-ids";
 
 // Every tab stays mounted (Ctrl+S saves them all), but each loads as its own chunk: zod and
 // react-hook-form alone are about 130 kB, so the editor shell paints first.
@@ -79,6 +80,7 @@ export function ChallengeEditor({
   dirtyRef.current = dirty;
 
   const challengeId = challenge?.id ?? null;
+  const scope = tabScope("editor", challenge?.slug);
   const anyDirty = Object.values(dirty).some(Boolean);
   const dirtyCount = Object.values(dirty).filter(Boolean).length;
 
@@ -308,28 +310,33 @@ export function ChallengeEditor({
       >
         <TabsList variant="line" className="w-full shrink-0 md:w-44">
           {EDITOR_TABS.map((entry) => (
-            <TabsTrigger key={entry.id} value={entry.id} disabled={!challengeId && entry.id !== "details"}>
+            <TabsTrigger
+              key={entry.id}
+              value={entry.id}
+              disabled={!challengeId && entry.id !== "details"}
+              {...triggerIds(scope, entry.id)}
+            >
               {entry.label}
               {dirty[entry.id] ? <span className="ml-auto size-1.5 rounded-full bg-warn" aria-label="Unsaved" /> : null}
             </TabsTrigger>
           ))}
         </TabsList>
         <div className="min-w-0 flex-1">
-          <TabsContent value="details" forceMount hidden={tab !== "details"}>
+          <TabsContent value="details" forceMount hidden={tab !== "details"} {...panelIds(scope, "details")}>
             <DetailsTab key={`details-${versions.details}`} {...tabProps("details")} />
           </TabsContent>
           {challengeId ? (
             <>
-              <TabsContent value="tests" forceMount hidden={tab !== "tests"}>
+              <TabsContent value="tests" forceMount hidden={tab !== "tests"} {...panelIds(scope, "tests")}>
                 <TestsTab key={`tests-${versions.tests}`} {...tabProps("tests")} />
               </TabsContent>
-              <TabsContent value="reference" forceMount hidden={tab !== "reference"}>
+              <TabsContent value="reference" forceMount hidden={tab !== "reference"} {...panelIds(scope, "reference")}>
                 <ReferenceTab key={`reference-${versions.reference}`} {...tabProps("reference")} />
               </TabsContent>
-              <TabsContent value="bugs" forceMount hidden={tab !== "bugs"}>
+              <TabsContent value="bugs" forceMount hidden={tab !== "bugs"} {...panelIds(scope, "bugs")}>
                 <BugCatalogTab key={`bugs-${versions.bugs}`} {...tabProps("bugs")} />
               </TabsContent>
-              <TabsContent value="rubric" forceMount hidden={tab !== "rubric"}>
+              <TabsContent value="rubric" forceMount hidden={tab !== "rubric"} {...panelIds(scope, "rubric")}>
                 <RubricTab key={`rubric-${versions.rubric}`} {...tabProps("rubric")} />
               </TabsContent>
             </>

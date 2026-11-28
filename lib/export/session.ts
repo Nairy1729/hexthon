@@ -21,6 +21,7 @@ export const INTEGRITY_TYPES = [
   "time_expired",
   "provider_fallback",
   "scorecard_viewed",
+  "gate_withheld",
 ] as const;
 
 export type ExportComponent = {

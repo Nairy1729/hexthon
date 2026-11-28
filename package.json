@@ -23,6 +23,7 @@
     "demo:check": "node --env-file=.env --import tsx scripts/demo-check.ts",
     "landing:trace": "node --env-file=.env --import tsx scripts/landing-trace.ts",
     "shots": "node --env-file=.env --import tsx scripts/screenshots.ts",
+    "e2e:smoke": "node --env-file=.env --import tsx scripts/e2e-smoke.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
@@ -76,6 +77,7 @@
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
     "eslint-config-prettier": "^10.1.8",
+    "jsdom": "^31.0.1",
     "playwright-core": "^1.65.1",
     "prettier": "^3.10.1",
     "tailwindcss": "^4",
@@ -84,4 +86,3 @@
     "vitest": "^5.1.2"
   }
 }
-

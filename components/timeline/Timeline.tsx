@@ -1,5 +1,6 @@
 import { Lock } from "lucide-react";
 import type { ReactNode } from "react";
+import { ModeBadge } from "@/components/kit/ModeBadge";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatInt } from "@/lib/session/display";
@@ -37,6 +38,7 @@ function EntryBody({ entry }: { entry: HistoryEntry }) {
         <div className="flex items-center gap-2">
           <span className="font-mono text-xs text-muted-foreground">~{formatInt(entry.tokens)} tok</span>
           {entry.code ? <Badge variant="outline">Code</Badge> : null}
+          <ModeBadge mode={entry.assistantMode} />
         </div>
       </div>
     );

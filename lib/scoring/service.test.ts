@@ -131,11 +131,32 @@ describe("scoreSession", () => {
     });
     const service = createScoringService(store, { lock: direct, log: quiet, grade });
     const first = service.scoreSession("s");
-    const second = service.scoreSession("s", { force: true });
+    const second = service.scoreSession("s");
     release();
     const [a, b] = await Promise.all([first, second]);
     expect(grade).toHaveBeenCalledTimes(1);
     expect(b).toBe(a);
+  });
+
+  it("recomputes a forced call that arrives while another is running", async () => {
+    // Regression: a background score started at expiry read the session while
+    // its timestamps were being rewritten, and the forced rescore joined it.
+    const { store } = memoryStore(steadyImprover);
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const grade = vi.fn(async (input: ScoringInput) => {
+      await gate;
+      return heuristicGrader(input);
+    });
+    const service = createScoringService(store, { lock: direct, log: quiet, grade });
+    const background = service.scoreSession("s");
+    const forced = service.scoreSession("s", { force: true });
+    release();
+    const [a, b] = await Promise.all([background, forced]);
+    expect(grade).toHaveBeenCalledTimes(2);
+    expect(b.version).toBe(a.version + 1);
   });
 
   it("runs the work inside the per-session lock", async () => {

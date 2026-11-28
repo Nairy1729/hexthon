@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { startGeneration } from "@/lib/ai/generate";
+import { createFenceRedactor } from "@/lib/ai/gate";
 import { getPersona } from "@/lib/persona";
 import { generateLimiter } from "@/lib/rate-limit";
 import { generateBodySchema, sessionIdParamSchema } from "@/lib/session/schemas";
@@ -9,6 +10,22 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const PERSIST_TIMEOUT_MS = 15_000;
+
+function clarifyGuard(): TransformStream<Uint8Array, Uint8Array> {
+  const redactor = createFenceRedactor();
+  const decoder = new TextDecoder();
+  const encoder = new TextEncoder();
+  return new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, controller) {
+      const out = redactor.push(decoder.decode(chunk, { stream: true }));
+      if (out) controller.enqueue(encoder.encode(out));
+    },
+    flush(controller) {
+      const out = redactor.push(decoder.decode()) + redactor.end();
+      if (out) controller.enqueue(encoder.encode(out));
+    },
+  });
+}
 
 function errorResponse(
   status: number,
@@ -57,7 +74,7 @@ export async function POST(
     persona: await getPersona(),
   });
   if (!started.ok) return errorResponse(started.status, started.error, started.extra);
-  const { result, persisted } = started;
+  const { result, persisted, assistantMode } = started;
 
   // Finish generation and persistence even if the browser disconnects.
   void result.consumeStream();
@@ -66,9 +83,13 @@ export async function POST(
   if (!textResponse.body) {
     return errorResponse(502, "provider_error", { message: "Empty response body." });
   }
+  // A clarify reply never shows code, even if the model wrote some; the stored
+  // turn is redacted the same way in `startGeneration`.
+  const source =
+    assistantMode === "clarify" ? textResponse.body.pipeThrough(clarifyGuard()) : textResponse.body;
   // Hold the stream open until the turn and ledger rows are written, so the
   // client's refetch after the stream ends always sees the new turn.
-  const body$ = textResponse.body.pipeThrough(
+  const body$ = source.pipeThrough(
     new TransformStream<Uint8Array, Uint8Array>({
       async flush() {
         const timeout = new Promise<never>((_, reject) =>

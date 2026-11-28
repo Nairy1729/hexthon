@@ -65,6 +65,14 @@ describe("computeTiles", () => {
     expect(computeTiles(rows).averageTotal).toBe(85);
   });
 
+  it("takes the median total over scored sessions", () => {
+    expect(computeTiles(rows).medianTotal).toBe(85);
+    const five = [94, 62, 78, 37, 53].map((total, index) =>
+      row({ sessionId: `m${index}`, total, scoreStatus: "completed" }),
+    );
+    expect(computeTiles(five).medianTotal).toBe(62);
+  });
+
   it("takes the median tokens over every session and the savings over scored ones", () => {
     const tiles = computeTiles(rows);
     expect(tiles.medianTokens).toBe(6_000);
@@ -82,6 +90,7 @@ describe("computeTiles", () => {
       sessions: 0,
       scored: 0,
       averageTotal: null,
+      medianTotal: null,
       medianTokens: null,
       averageSavingsPct: null,
       defectFixedRate: null,
