@@ -71,96 +71,96 @@
 }
 
 :root {
-  --background: #f7f6f2;
-  --foreground: #111110;
+  --background: #f8fafc;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #111110;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #111110;
-  --primary: #1f4e79;
+  --popover-foreground: #0f172a;
+  --primary: #2563eb;
   --primary-foreground: #ffffff;
-  --surface-2: #f1f0eb;
-  --shadow-float: 0 1px 0 var(--border), 0 8px 24px color-mix(in srgb, var(--foreground) 8%, transparent);
-  --secondary: #f1f0eb;
-  --secondary-foreground: #111110;
-  --muted: #f1f0eb;
-  --muted-foreground: #5f5e5a;
-  --accent: #f1f0eb;
-  --accent-foreground: #111110;
-  --destructive: #b42318;
-  --border: #e4e2dc;
-  --input: #e4e2dc;
-  --ring: #1f4e79;
-  --pass: #1b7f4e;
+  --surface-2: #f1f5f9;
+  --shadow-float: 0 4px 20px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+  --destructive: #dc2626;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #2563eb;
+  --pass: #059669;
   --pass-foreground: #ffffff;
   /* Pass text on a pass tint. --pass is 4.1:1 there; text needs 4.5:1. */
-  --pass-ink: #146b41;
-  --warn: #b7791f;
+  --pass-ink: #065f46;
+  --warn: #d97706;
   --warn-foreground: #ffffff;
   /* Warning text. --warn (3.4:1 on the page) is for fills, borders and icons; text needs 4.5:1. */
-  --warn-ink: #8a5a10;
-  --fail: #b42318;
+  --warn-ink: #92400e;
+  --fail: #dc2626;
   --fail-foreground: #ffffff;
-  --info: #1f4e79;
-  --chart-1: #1f4e79;
-  --chart-2: #5f5e5a;
-  --chart-3: #1b7f4e;
-  --chart-4: #b7791f;
-  --chart-5: #b42318;
+  --info: #2563eb;
+  --chart-1: #2563eb;
+  --chart-2: #64748b;
+  --chart-3: #059669;
+  --chart-4: #d97706;
+  --chart-5: #dc2626;
   --radius: 6px;
   --sidebar: #ffffff;
-  --sidebar-foreground: #111110;
-  --sidebar-primary: #1f4e79;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #2563eb;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f1f0eb;
-  --sidebar-accent-foreground: #111110;
-  --sidebar-border: #e4e2dc;
-  --sidebar-ring: #1f4e79;
+  --sidebar-accent: #f1f5f9;
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #2563eb;
 }
 
 .dark {
-  --background: #0f0f0e;
-  --foreground: #ecebe6;
-  --card: #171716;
-  --card-foreground: #ecebe6;
-  --popover: #171716;
-  --popover-foreground: #ecebe6;
-  --primary: #7fb2e5;
-  --primary-foreground: #0f0f0e;
-  --surface-2: #1f1f1d;
-  --shadow-float: 0 1px 0 var(--border), 0 8px 24px color-mix(in srgb, var(--foreground) 8%, transparent);
-  --secondary: #1f1f1d;
-  --secondary-foreground: #ecebe6;
-  --muted: #1f1f1d;
-  --muted-foreground: #9c9b95;
-  --accent: #1f1f1d;
-  --accent-foreground: #ecebe6;
-  --destructive: #f0675e;
-  --border: #2a2a28;
-  --input: #2a2a28;
-  --ring: #7fb2e5;
-  --pass: #5bc48a;
-  --pass-foreground: #0f0f0e;
-  --pass-ink: #5bc48a;
-  --warn: #e2b04a;
-  --warn-foreground: #0f0f0e;
-  --warn-ink: #e2b04a;
-  --fail: #f0675e;
-  --fail-foreground: #0f0f0e;
-  --info: #7fb2e5;
-  --chart-1: #7fb2e5;
-  --chart-2: #9c9b95;
-  --chart-3: #5bc48a;
-  --chart-4: #e2b04a;
-  --chart-5: #f0675e;
-  --sidebar: #171716;
-  --sidebar-foreground: #ecebe6;
-  --sidebar-primary: #7fb2e5;
-  --sidebar-primary-foreground: #0f0f0e;
-  --sidebar-accent: #1f1f1d;
-  --sidebar-accent-foreground: #ecebe6;
-  --sidebar-border: #2a2a28;
-  --sidebar-ring: #7fb2e5;
+  --background: #090d16;
+  --foreground: #f8fafc;
+  --card: #0f172a;
+  --card-foreground: #f8fafc;
+  --popover: #0f172a;
+  --popover-foreground: #f8fafc;
+  --primary: #60a5fa;
+  --primary-foreground: #090d16;
+  --surface-2: #1e293b;
+  --shadow-float: 0 8px 30px -4px rgba(0, 0, 0, 0.5), 0 4px 10px -2px rgba(0, 0, 0, 0.3);
+  --secondary: #1e293b;
+  --secondary-foreground: #f8fafc;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --accent: #1e293b;
+  --accent-foreground: #f8fafc;
+  --destructive: #f43f5e;
+  --border: #1e293b;
+  --input: #1e293b;
+  --ring: #60a5fa;
+  --pass: #10b981;
+  --pass-foreground: #090d16;
+  --pass-ink: #34d399;
+  --warn: #f59e0b;
+  --warn-foreground: #090d16;
+  --warn-ink: #fbbf24;
+  --fail: #f43f5e;
+  --fail-foreground: #090d16;
+  --info: #60a5fa;
+  --chart-1: #60a5fa;
+  --chart-2: #94a3b8;
+  --chart-3: #10b981;
+  --chart-4: #f59e0b;
+  --chart-5: #f43f5e;
+  --sidebar: #0f172a;
+  --sidebar-foreground: #f8fafc;
+  --sidebar-primary: #60a5fa;
+  --sidebar-primary-foreground: #090d16;
+  --sidebar-accent: #1e293b;
+  --sidebar-accent-foreground: #f8fafc;
+  --sidebar-border: #1e293b;
+  --sidebar-ring: #60a5fa;
 }
 
 @layer base {
@@ -174,8 +174,9 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* 2% SVG noise over the page background. */
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='0.02'/></svg>");
+    /* Subtle modern tech grid */
+    background-image: radial-gradient(color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
   /* Every number, timestamp, token count and test name sets in Geist Mono with aligned digits. */
   .font-mono,
@@ -200,6 +201,39 @@
 .ledger-reading {
   font-size: 15px;
   max-width: 640px;
+}
+
+.glass {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background-color: color-mix(in srgb, var(--background) 80%, transparent);
+}
+
+.glass-card {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background-color: color-mix(in srgb, var(--card) 85%, transparent);
+  border: 1px solid var(--border);
+}
+
+.glow-card {
+  box-shadow: 0 4px 20px -2px color-mix(in srgb, var(--foreground) 4%, transparent), 0 0 0 1px var(--border);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glow-card:hover {
+  box-shadow: 0 8px 30px -4px color-mix(in srgb, var(--primary) 15%, transparent), 0 0 0 1px color-mix(in srgb, var(--primary) 40%, var(--border));
+  transform: translateY(-1px);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--foreground) 30%, color-mix(in srgb, var(--foreground) 50%, var(--primary)) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gradient-accent {
+  background: linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--primary) 70%, #8b5cf6) 100%);
 }
 
 /* Sticky headers carry a 1px bottom border, never a shadow. */

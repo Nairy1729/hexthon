@@ -38,12 +38,12 @@ export function ProblemPanel({
   };
   return (
     <Tabs defaultValue="problem" className="h-full min-h-0 gap-0">
-      <div className="border-b border-border px-3 py-2">
-        <TabsList>
-          <TabsTrigger value="problem">Problem</TabsTrigger>
-          <TabsTrigger value="tests">
+      <div className="border-b border-border/70 bg-surface-2/40 px-3 py-2">
+        <TabsList className="rounded-lg bg-surface-2 p-1">
+          <TabsTrigger value="problem" className="rounded-md px-3 py-1 text-xs">Problem</TabsTrigger>
+          <TabsTrigger value="tests" className="rounded-md px-3 py-1 text-xs gap-1.5">
             Tests
-            <span className="font-mono text-xs text-muted-foreground">
+            <span className="flex size-4 items-center justify-center rounded-full bg-border font-mono text-[10px] text-muted-foreground">
               {publicTests.length}
             </span>
           </TabsTrigger>

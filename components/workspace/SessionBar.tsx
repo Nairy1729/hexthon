@@ -32,7 +32,7 @@ export function SessionBar({
   actions?: ReactNode;
 }) {
   return (
-    <div className="sticky top-0 z-20 grid h-12 grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-border bg-background px-4">
+    <div className="sticky top-0 z-20 grid h-13 grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-border/80 bg-background/80 px-4 shadow-2xs backdrop-blur-md">
       <div className="flex min-w-0 items-center gap-2">
         <h1 className="truncate text-sm font-semibold tracking-tight">{title}</h1>
         <Badge variant="outline" className="capitalize">

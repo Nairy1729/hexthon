@@ -21,21 +21,32 @@ import type {
 type Status = CandidatePublicResult["status"];
 
 export function StatusIcon({ status, className }: { status: Status; className?: string }) {
-  const base = cn("size-4 shrink-0", className);
+  const base = cn("size-3.5 shrink-0", className);
   switch (status) {
     case "passed":
-      return <Check className={cn(base, "text-pass")} aria-label="Passed" />;
+      return (
+        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-pass/15 text-pass">
+          <Check className={base} aria-label="Passed" />
+        </span>
+      );
     case "failed":
-      return <X className={cn(base, "text-fail")} aria-label="Failed" />;
+      return (
+        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-fail/15 text-fail">
+          <X className={base} aria-label="Failed" />
+        </span>
+      );
     case "error":
       return (
-        <AlertTriangle
-          className={cn(base, "text-warn-ink")}
-          aria-label="Runtime error"
-        />
+        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-warn/15 text-warn-ink">
+          <AlertTriangle className={base} aria-label="Runtime error" />
+        </span>
       );
     case "timed_out":
-      return <Clock className={cn(base, "text-warn-ink")} aria-label="Timed out" />;
+      return (
+        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-warn/15 text-warn-ink">
+          <Clock className={base} aria-label="Timed out" />
+        </span>
+      );
   }
 }
 

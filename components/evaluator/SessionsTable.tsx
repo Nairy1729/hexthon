@@ -356,7 +356,7 @@ export function SessionsTable({ rows, filters }: { rows: DashboardRow[]; filters
         </div>
       </div>
 
-      <div className="border border-border">
+      <div className="overflow-x-auto rounded-xl border border-border/80 bg-card/90 shadow-sm backdrop-blur-xs">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((group) => (

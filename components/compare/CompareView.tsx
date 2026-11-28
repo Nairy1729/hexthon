@@ -33,10 +33,10 @@ function Row({ label, count, children }: { label: ReactNode; count: number; chil
   return (
     <div
       role="row"
-      className="grid border-t border-border first:border-t-0"
+      className="grid border-t border-border/70 first:border-t-0 hover:bg-muted/10 transition-colors"
       style={{ gridTemplateColumns: `${LABEL_WIDTH} repeat(${count}, minmax(${COLUMN_MIN}, 1fr))` }}
     >
-      <div role="rowheader" className="sticky left-0 z-10 border-r border-border bg-background p-3 text-xs font-medium text-muted-foreground">
+      <div role="rowheader" className="sticky left-0 z-10 border-r border-border/70 bg-card/95 backdrop-blur-md p-3.5 text-xs font-semibold tracking-wide text-muted-foreground flex items-center">
         {label}
       </div>
       {children}
@@ -46,7 +46,7 @@ function Row({ label, count, children }: { label: ReactNode; count: number; chil
 
 function Cell({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div role="cell" className={cn("min-w-0 border-r border-border p-3 last:border-r-0", className)}>
+    <div role="cell" className={cn("min-w-0 border-r border-border/70 p-3.5 last:border-r-0", className)}>
       {children}
     </div>
   );
@@ -125,7 +125,7 @@ export function CompareView({ columns }: { columns: CompareColumn[] }) {
         <ExportButton url={`/api/export/sessions.xlsx?ids=${ids}`} label="Export comparison .xlsx" />
       </div>
 
-      <div className="overflow-x-auto border border-border" data-testid="compare-scroll">
+      <div className="overflow-x-auto rounded-xl border border-border/70 bg-card/40 shadow-sm backdrop-blur-xs" data-testid="compare-scroll">
         <div role="table" aria-label="Candidate comparison" style={{ minWidth: `calc(${LABEL_WIDTH} + ${count} * ${COLUMN_MIN})` }}>
           <Row label="Candidate" count={count}>
             {columns.map((column) => (

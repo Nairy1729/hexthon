@@ -30,7 +30,7 @@ export function TokenEfficiencyCard({ tokens }: { tokens: TokenEfficiency }) {
         </h2>
         <Badge variant="outline">{TOKEN_BADGE_LABEL[tokens.badge]}</Badge>
       </div>
-      <dl className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border/80 bg-border/60 shadow-2xs backdrop-blur-xs sm:grid-cols-3">
         <Cell label="Used" value={`${formatInt(tokens.used)} of ${formatInt(tokens.budget)}`} />
         <Cell label="Saved, net (prompt side)" value={formatInt(tokens.saved)} />
         <Cell label="Savings" value={`${tokens.savingsPct.toFixed(1)}%`} />

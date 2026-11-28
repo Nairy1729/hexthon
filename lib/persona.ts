@@ -8,7 +8,7 @@ export function parsePersona(value: string | undefined | null): Persona {
   if (value === "admin" || value === "candidate" || value === "evaluator") {
     return value;
   }
-  return "admin";
+  return "candidate";
 }
 
 export function personaHome(persona: Persona): string {

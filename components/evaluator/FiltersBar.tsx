@@ -81,7 +81,7 @@ export function FiltersBar({
   const active = activeFilterCount(filters);
 
   return (
-    <section aria-label="Filters" className="flex flex-wrap items-center gap-2">
+    <section aria-label="Filters" className="flex flex-wrap items-center gap-2.5 rounded-xl border border-border/80 bg-card/70 p-3 shadow-2xs backdrop-blur-xs">
       <FilterSelect
         label="Challenge"
         allLabel="All challenges"

@@ -16,6 +16,8 @@ import { ScorecardHeader } from "./ScorecardHeader";
 import { TokenEfficiencyCard } from "./TokenEfficiencyCard";
 import { TotalScore } from "./TotalScore";
 import { TranscriptSection } from "./TranscriptSection";
+import { CandidateRadar } from "@/components/charts/CandidateRadar";
+import { AiBriefingCard } from "./AiBriefingCard";
 
 /**
  * One scorecard, for either audience. The candidate's copy was redacted when
@@ -49,7 +51,7 @@ export function ScorecardContent({
         </Alert>
       ) : null}
 
-      <section aria-label="Score" className="grid border border-border md:grid-cols-[176px_1fr]">
+      <section aria-label="Score" className="glass-card glow-card grid overflow-hidden rounded-xl border border-border/80 shadow-md md:grid-cols-[180px_1fr] lg:grid-cols-[180px_1fr_190px]">
         <div className="flex items-center justify-center border-b border-border px-3 py-4 md:border-r md:border-b-0">
           <TotalScore total={scorecard.total} totalOverridden={evaluator ? scorecard.totalOverridden : null} graderMode={scorecard.graderMode} />
         </div>
@@ -58,6 +60,9 @@ export function ScorecardContent({
           overrides={evaluator ? scorecard.overrides : []}
           overridable={evaluator ? { sessionId: view.sessionId } : undefined}
         />
+        <div className="hidden items-center justify-center border-t border-border px-2 py-2 lg:flex lg:border-t-0 lg:border-l">
+          <CandidateRadar components={scorecard.breakdown.components} size={150} />
+        </div>
       </section>
 
       <TokenEfficiencyCard tokens={scorecard.tokenEfficiency} />
@@ -90,6 +95,8 @@ export function ScorecardContent({
           <HiddenTestsTable details={evaluator.hiddenDetails} />
           <IntegrityLog integrity={evaluator.integrity} />
           <TranscriptSection turns={evaluator.transcript} language={header.language} />
+          <Separator />
+          <AiBriefingCard sessionId={view.sessionId} />
           <Separator />
           <EvaluatorNote sessionId={view.sessionId} initial={evaluator.note} />
           <div className="flex items-center justify-between gap-2">

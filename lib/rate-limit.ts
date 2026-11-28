@@ -34,7 +34,11 @@ export const RATE_LIMIT_INTERVAL_MS = 2000;
 const globalForLimit = globalThis as unknown as {
   verdictGenerateLimiter?: RateLimiter;
   verdictRunLimiter?: RateLimiter;
+  verdictBriefingLimiter?: RateLimiter;
+  verdictRecomputeLimiter?: RateLimiter;
 };
 
 export const generateLimiter = (globalForLimit.verdictGenerateLimiter ??= createRateLimiter(RATE_LIMIT_INTERVAL_MS));
 export const runLimiter = (globalForLimit.verdictRunLimiter ??= createRateLimiter(RATE_LIMIT_INTERVAL_MS));
+export const briefingLimiter = (globalForLimit.verdictBriefingLimiter ??= createRateLimiter(RATE_LIMIT_INTERVAL_MS));
+export const recomputeLimiter = (globalForLimit.verdictRecomputeLimiter ??= createRateLimiter(RATE_LIMIT_INTERVAL_MS));

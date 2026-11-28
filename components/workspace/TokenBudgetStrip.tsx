@@ -1,6 +1,5 @@
 "use client";
 
-import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import {
   budgetPercent,
@@ -8,34 +7,50 @@ import {
 } from "@/lib/session/display";
 import { compactLine } from "@/lib/tokens/meter";
 import { useWorkspaceStore } from "./workspace-store";
+import { Zap } from "lucide-react";
 
-const INDICATOR = {
-  neutral: "bg-foreground/60",
-  amber: "bg-warn",
-  red: "bg-fail",
-} as const;
-
-/** The compact mirror of the token meter in the session bar: "4,210 / 12,000". */
+/** Sleek modern pill token meter in the session bar */
 export function TokenBudgetStrip({ budget }: { budget: number }) {
   const used = useWorkspaceStore((state) => state.tokensUsed);
   const tone = budgetTone(used, budget);
+  const pct = budgetPercent(used, budget);
+
   return (
-    <div className="flex flex-col gap-1" aria-label="Token budget">
-      <span
+    <div
+      className={cn(
+        "flex items-center gap-2.5 rounded-lg border border-border/80 bg-surface-2/70 px-2.5 py-1 shadow-2xs transition-all",
+        tone === "amber" && "border-warn/40 bg-warn/5",
+        tone === "red" && "border-fail/40 bg-fail/5",
+      )}
+      aria-label="Token budget"
+    >
+      <Zap
         className={cn(
-          "font-mono text-xs tabular-nums text-muted-foreground",
+          "size-3.5 text-muted-foreground",
           tone === "amber" && "text-warn-ink",
           tone === "red" && "text-fail",
         )}
-      >
-        {compactLine(used, budget)}
-      </span>
-      <Progress
-        value={budgetPercent(used, budget)}
-        aria-label={`${budgetPercent(used, budget)}% of the token budget used`}
-        className="h-1"
-        indicatorClassName={INDICATOR[tone]}
       />
+      <div className="flex flex-col gap-0.5">
+        <span
+          className={cn(
+            "font-mono text-[11px] font-medium tabular-nums text-muted-foreground",
+            tone === "amber" && "text-warn-ink font-semibold",
+            tone === "red" && "text-fail font-semibold",
+          )}
+        >
+          {compactLine(used, budget)}
+        </span>
+        <div className="h-1 w-20 overflow-hidden rounded-full bg-border/80">
+          <div
+            className={cn(
+              "h-full transition-all duration-300 rounded-full",
+              tone === "amber" ? "bg-warn" : tone === "red" ? "bg-fail" : "bg-primary",
+            )}
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+      </div>
     </div>
   );
 }

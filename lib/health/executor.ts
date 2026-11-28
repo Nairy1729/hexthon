@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { execSync } from "node:child_process";
 import { describeExecutor } from "@/lib/execution";
 import { resolvePythonCommand } from "@/lib/execution/local";
 
@@ -16,11 +16,11 @@ let cached: { at: number; value: ExecutorHealth } | null = null;
 
 // Named once so the bundler does not try to resolve the command as a module.
 const NODE_COMMAND: string = process.env.VERDICT_NODE_COMMAND?.trim() || "node";
-const VERSION_FLAG: string = "--version";
 
 function nodeWorks(): boolean {
   try {
-    return spawnSync(NODE_COMMAND, [VERSION_FLAG], { timeout: 4000, windowsHide: true }).status === 0;
+    execSync(`"${NODE_COMMAND}" --version`, { timeout: 4000, windowsHide: true, stdio: "ignore" });
+    return true;
   } catch {
     return false;
   }

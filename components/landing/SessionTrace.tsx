@@ -109,9 +109,14 @@ export function SessionTrace({
         aria-label={CAPTION}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        className="relative flex aspect-[7/5] w-full flex-col overflow-hidden rounded-card border border-border bg-card"
+        className="relative flex aspect-[7/5] w-full flex-col overflow-hidden rounded-xl border border-border/80 bg-card shadow-2xl transition-all duration-300 hover:border-primary/40 hover:shadow-primary/10"
       >
-        <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border px-3">
+        <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border/80 bg-muted/25 px-3">
+          <div className="mr-1 flex items-center gap-1.5" aria-hidden="true">
+            <span className="size-2.5 rounded-full bg-rose-500/80" />
+            <span className="size-2.5 rounded-full bg-amber-500/80" />
+            <span className="size-2.5 rounded-full bg-emerald-500/80" />
+          </div>
           <TracePhasePill phase={frame.phase} />
           <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">
             {challenge.slug} · {challenge.language}

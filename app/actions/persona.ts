@@ -14,6 +14,7 @@ export async function setPersona(persona: string) {
     path: "/",
     sameSite: "lax",
     httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
   });
   redirect(personaHome(parsed));
 }

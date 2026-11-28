@@ -45,7 +45,7 @@ export function DefectBanner({
     return (
       <div
         role="status"
-        className="flex shrink-0 items-center justify-between gap-3 border-b border-l-4 border-pass/30 border-l-emerald-600 bg-pass/10 px-3 py-2"
+        className="flex shrink-0 items-center justify-between gap-3 border-b border-l-4 border-pass/30 border-l-pass bg-pass/10 px-3 py-2"
       >
         <div className="flex min-w-0 items-start gap-2">
           <CheckCircle2
@@ -68,7 +68,7 @@ export function DefectBanner({
     <div
       role="status"
       className={cn(
-        "flex shrink-0 flex-col gap-1 border-b border-l-4 border-warn/30 border-l-amber-600 bg-warn/10 px-3 py-2",
+        "flex shrink-0 flex-col gap-1 border-b border-l-4 border-warn/30 border-l-warn bg-warn/10 px-3 py-2",
       )}
     >
       <div className="flex items-start gap-2">

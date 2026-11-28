@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { denyUnless, EVALUATOR_OR_ADMIN } from "@/lib/auth/guard";
+import { recomputeLimiter } from "@/lib/rate-limit";
 import { saveEvaluatorNote as saveNote, ScorecardNotFound, scoreSession } from "@/lib/scoring/service";
 import { sessionIdParamSchema } from "@/lib/session/schemas";
 
@@ -38,6 +39,9 @@ export async function recomputeScore(sessionId: string) {
   if (denied) return denied;
   const parsed = sessionIdParamSchema.safeParse(sessionId);
   if (!parsed.success) return { ok: false as const, error: "invalid_request" as const };
+  if (!recomputeLimiter.allow(parsed.data)) {
+    return { ok: false as const, error: "rate_limited" as const, message: "Too many recompute requests. Please wait a moment." };
+  }
   const record = await scoreSession(parsed.data, { force: true });
   revalidatePath(`/evaluator/sessions/${parsed.data}`);
   return record.status === "completed"

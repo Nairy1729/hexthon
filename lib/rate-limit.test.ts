@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRateLimiter } from "./rate-limit";
+import { briefingLimiter, createRateLimiter, recomputeLimiter } from "./rate-limit";
 
 describe("createRateLimiter", () => {
   it("allows one call per key every interval", () => {
@@ -21,5 +21,12 @@ describe("createRateLimiter", () => {
     limiter.allow("a", 0);
     limiter.allow("a", 1500);
     expect(limiter.allow("a", 2000)).toBe(true);
+  });
+
+  it("exports singleton limiters for briefing and recompute", () => {
+    expect(briefingLimiter).toBeDefined();
+    expect(recomputeLimiter).toBeDefined();
+    expect(typeof briefingLimiter.allow).toBe("function");
+    expect(typeof recomputeLimiter.allow).toBe("function");
   });
 });

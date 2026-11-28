@@ -1,11 +1,13 @@
 "use client";
 
 import { AlertTriangle, ChevronDown, ChevronUp, History, RotateCw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Accordion } from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CelebrationCanvas } from "@/components/ui/CelebrationCanvas";
+import { sound } from "@/lib/audio/sound";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,9 +33,9 @@ import { useWorkspaceStore, useWorkspaceStoreApi } from "./workspace-store";
 export const RESULTS_HEADER_PX = 40;
 
 const TONE_BORDER: Record<RunTone, string> = {
-  pass: "border-l-emerald-600",
-  partial: "border-l-amber-500",
-  fail: "border-l-red-600",
+  pass: "border-l-pass",
+  partial: "border-l-warn",
+  fail: "border-l-fail",
 };
 
 function useNow(intervalMs = 15_000): number {
@@ -149,9 +151,24 @@ export function ResultsPanel({
   const isRunning = useWorkspaceStore((state) => state.isRunning);
   const runError = useWorkspaceStore((state) => state.runError);
   const now = useNow();
+  const [celebrating, setCelebrating] = useState(false);
+  const prevRunId = useRef<string | null>(null);
 
   const selected = runs.find((run) => run.id === selectedRunId) ?? null;
   const latest = runs[0] ?? null;
+
+  useEffect(() => {
+    if (!latest) return;
+    if (latest.id !== prevRunId.current) {
+      prevRunId.current = latest.id;
+      if (latest.passedCount === latest.totalCount && latest.totalCount > 0) {
+        sound.celebrate();
+        setCelebrating(true);
+      } else if (latest.passedCount < latest.totalCount) {
+        sound.testsFail();
+      }
+    }
+  }, [latest]);
   const totalTests = publicCount + hiddenCount;
   const tone = selected && !isRunning && !runError ? runTone(selected) : null;
 
@@ -234,13 +251,25 @@ export function ResultsPanel({
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
+        {celebrating ? <CelebrationCanvas onComplete={() => setCelebrating(false)} /> : null}
         {runError ? (
           <RunErrorAlert error={runError} onRetry={onRetry} />
         ) : isRunning ? (
-          <div className="flex flex-col gap-2 p-3" aria-busy="true" aria-label="Running tests">
-            <Skeleton className="h-4 w-2/3" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-1/2" />
+          <div className="flex flex-col gap-3 p-4" aria-busy="true" aria-label="Running tests">
+            <div className="flex items-center gap-2">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75"></span>
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-primary"></span>
+              </span>
+              <span className="font-mono text-xs text-foreground">
+                Executing {totalTests} test cases in isolated runtime...
+              </span>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-1/2" />
+            </div>
           </div>
         ) : !selected ? (
           <p className="px-3 py-3 text-sm text-muted-foreground">

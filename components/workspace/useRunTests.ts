@@ -6,6 +6,7 @@ import { partForError, reportServiceFailure } from "@/lib/health/client";
 import type { CandidateRunDto } from "@/lib/execution/sanitize";
 import type { SessionStateDto } from "@/lib/session/queries";
 import { toClosedReason, type RunError } from "@/lib/stores/workspace";
+import { sound } from "@/lib/audio/sound";
 import { sessionKey } from "./useGenerate";
 import { useWorkspaceStoreApi } from "./workspace-store";
 
@@ -64,6 +65,7 @@ export function useRunTests(sessionId: string, enabled: boolean) {
   return useCallback(async () => {
     if (!enabled) return;
     if (!store.getState().beginRun()) return;
+    sound.runStart();
     const code = store.getState().code;
 
     const fail = (error: RunError) => store.getState().finishRun(null, error);

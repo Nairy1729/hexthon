@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { injectBug } from "@/app/actions/session";
+import { sound } from "@/lib/audio/sound";
 import { redactCodeBlocks } from "@/lib/ai/extract";
 import type { SessionStateDto, TurnDto } from "@/lib/session/queries";
 import { toClosedReason } from "@/lib/stores/workspace";
@@ -33,6 +34,7 @@ export function useInjectBug(sessionId: string) {
       await store.getState().autosaveFlush?.();
       const result = await injectBug(sessionId);
       if (result.ok) {
+        sound.bugInjected();
         store.getState().applyInjection(result.code, result.baselineRun);
         // Hide earlier code at once; the refetch below brings the server's version.
         queryClient.setQueryData<TurnDto[]>(turnsKey(sessionId), (turns) =>

@@ -78,28 +78,40 @@ export function EditorPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border px-3">
+      <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-muted/20 px-3">
         <div className="flex min-w-0 items-center gap-2">
-          <Badge variant="outline" className="font-mono">
-            {language}
-          </Badge>
-          <span className="truncate font-mono text-xs text-muted-foreground">
-            {fileName}
-          </span>
+          <div className="mr-1 flex items-center gap-1.5" aria-hidden="true">
+            <span className="size-2.5 rounded-full bg-rose-500/80" />
+            <span className="size-2.5 rounded-full bg-amber-500/80" />
+            <span className="size-2.5 rounded-full bg-emerald-500/80" />
+          </div>
+          <div className="flex items-center gap-1.5 rounded-md border border-border/60 bg-background px-2.5 py-1 text-xs shadow-2xs">
+            <span className="size-1.5 rounded-full bg-primary" />
+            <span className="font-mono font-medium text-foreground">{fileName}</span>
+            <Badge variant="outline" className="ml-1 px-1 py-0 text-[10px] font-mono capitalize">
+              {language}
+            </Badge>
+          </div>
         </div>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
               type="button"
               size="sm"
-              variant="outline"
+              className="gap-2 gradient-accent font-medium text-primary-foreground shadow-xs transition-all hover:scale-[1.02] hover:shadow-md active:scale-95"
               disabled={isRunning}
               onClick={onRun}
             >
-              {isRunning ? <Loader2 className="animate-spin" /> : executorProblem ? <AlertTriangle className="text-warn-ink" /> : <Play />}
+              {isRunning ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : executorProblem ? (
+                <AlertTriangle className="size-3.5 text-warn-ink" />
+              ) : (
+                <Play className="size-3.5 fill-current" />
+              )}
               {isRunning ? `Running ${totalTests} tests` : "Run tests"}
               {isRunning ? null : (
-                <span className="font-mono text-xs text-muted-foreground">Ctrl+Enter</span>
+                <span className="font-mono text-[10px] opacity-80 border-l border-white/25 pl-1.5">Ctrl+Enter</span>
               )}
             </Button>
           </TooltipTrigger>

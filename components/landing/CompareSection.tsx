@@ -7,7 +7,7 @@ type Rows = Trace["daniel"]["rows"];
 
 function Side({ name, total, prompt, rows }: { name: string; total: number; prompt: string; rows: Rows }) {
   return (
-    <article className="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-card p-4">
+    <article className="flex min-w-0 flex-col gap-4 rounded-xl border border-border/80 bg-card/80 p-6 shadow-sm backdrop-blur-sm transition-all duration-300 hover:border-primary/40 hover:shadow-md">
       <div className="flex items-center gap-3">
         <ScoreRing value={total} shown={total} toneTotal={total} />
         <div className="flex min-w-0 flex-col">

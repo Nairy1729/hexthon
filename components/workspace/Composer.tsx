@@ -9,6 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import type { AnalyzeInput, Hint, HintCode } from "@/lib/tokens/hints";
 import { estimateLine } from "@/lib/tokens/meter";
 import { HintCards } from "./HintCards";
+import { PromptStrengthMeter } from "./PromptStrengthMeter";
+import { sound } from "@/lib/audio/sound";
 import { estimateKey, fetchContextEstimate } from "./useTokenStats";
 import { useWorkspaceStore } from "./workspace-store";
 
@@ -116,6 +118,7 @@ export function Composer({
 
   const submit = () => {
     if (!canSend) return;
+    sound.promptSend();
     onSend(text.trim(), Array.from(shown.current.values()));
     shown.current = new Map();
     setText("");
@@ -157,6 +160,7 @@ export function Composer({
         trimError={trimError}
         onTrim={(hint) => void trim(hint)}
       />
+      <PromptStrengthMeter text={text} tokens={tokens} />
       <Textarea
         ref={ref}
         rows={2}
@@ -165,7 +169,7 @@ export function Composer({
         placeholder={placeholder}
         aria-label="Prompt"
         data-composer
-        className="resize-none text-sm"
+        className="resize-none rounded-xl border border-border/80 bg-background/80 text-sm shadow-2xs backdrop-blur-xs transition-colors focus-visible:border-primary/50 focus-visible:ring-2 focus-visible:ring-primary/20"
         style={{
           minHeight: `${MIN_HEIGHT_REM}rem`,
           maxHeight: `${MAX_HEIGHT_REM}rem`,
@@ -182,10 +186,16 @@ export function Composer({
         <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">
           {estimateLine(tokens, estimate.data ?? null)}
         </span>
-        <Button type="button" size="sm" disabled={!canSend} onClick={submit}>
-          {loading ? <Loader2 className="animate-spin" /> : <Send />}
+        <Button
+          type="button"
+          size="sm"
+          disabled={!canSend}
+          onClick={submit}
+          className="gap-1.5 gradient-accent font-medium text-primary-foreground shadow-xs transition-all hover:shadow-md active:scale-95 disabled:opacity-40"
+        >
+          {loading ? <Loader2 className="size-3.5 animate-spin" /> : <Send className="size-3.5" />}
           {loading ? "Generating" : "Send"}
-          <span className="font-mono text-xs opacity-70">Ctrl+Enter</span>
+          <span className="font-mono text-[10px] opacity-75 border-l border-white/25 pl-1">Ctrl+Enter</span>
         </Button>
       </div>
     </div>

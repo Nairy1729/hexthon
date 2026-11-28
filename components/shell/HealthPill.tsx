@@ -68,15 +68,23 @@ export function HealthPill({ className }: { className?: string }) {
           role="status"
           tabIndex={0}
           className={cn(
-            "inline-flex h-6 items-center gap-1.5 rounded-md border border-border px-2 font-mono text-xs",
-            red ? "text-fail" : amber ? "text-warn-ink" : "text-muted-foreground",
+            "inline-flex h-7 items-center gap-2 rounded-full border border-border/80 bg-background/50 px-2.5 font-mono text-xs shadow-2xs backdrop-blur-xs transition-colors hover:border-border",
+            red ? "text-fail border-fail/30" : amber ? "text-warn-ink border-warn/30" : "text-muted-foreground",
             className,
           )}
         >
-          <span
-            aria-hidden="true"
-            className={cn("size-1.5 rounded-full", red ? "bg-fail" : amber ? "bg-warn" : report ? "bg-pass" : "bg-muted-foreground")}
-          />
+          <span className="relative flex size-2 items-center justify-center">
+            {report && !red && !amber ? (
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-pass opacity-75" />
+            ) : null}
+            <span
+              aria-hidden="true"
+              className={cn(
+                "relative inline-flex size-1.5 rounded-full",
+                red ? "bg-fail shadow-xs shadow-fail/40" : amber ? "bg-warn shadow-xs shadow-warn/40" : report ? "bg-pass shadow-xs shadow-pass/40" : "bg-muted-foreground",
+              )}
+            />
+          </span>
           {label}
         </span>
       </TooltipTrigger>
